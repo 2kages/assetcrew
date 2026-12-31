@@ -1,5 +1,7 @@
 # AssetCrew
 
+**English** · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
+
 Point at an asset. Tell your agent what to change. Ship only what you approved.
 
 <a href="docs/media/assetcrew.mp4"><img src="docs/media/assetcrew.gif" width="100%" alt="A walk cycle is mentioned in the chat with a complaint; the agent fixes it, the new version is compared and approved. Then two characters are mentioned together and the agent draws one riding the other"></a>
