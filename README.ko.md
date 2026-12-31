@@ -28,9 +28,8 @@
 </p>
 
 <p align="center">
-  저희 게임을 만들려고 개발한 도구입니다. <a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme"><b>Overcleave</b></a>는 브라우저에서 바로 플레이할 수 있고,
-  <b>Titan Blood</b>는 <a href="https://apps.apple.com/app/titan-blood-td/id6829691445">App Store</a>와 <a href="https://play.google.com/store/apps/details?id=com.titanbloodtd.game">Google Play</a>에서 받을 수 있습니다.<br>
-  One Sword Sect와 Land of Twenty Shrines는 <a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list"><b>위시리스트에 등록</b></a>할 수 있습니다.
+  저희 게임을 만들려고 개발한 도구입니다. <b>Titan Blood</b>는 <a href="https://apps.apple.com/app/titan-blood-td/id6829691445">App Store</a>와 <a href="https://play.google.com/store/apps/details?id=com.titanbloodtd.game">Google Play</a>에서 받을 수 있습니다.<br>
+  Overcleave, One Sword Sect, Land of Twenty Shrines는 <a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list"><b>위시리스트에 등록</b></a>할 수 있습니다.
 </p>
 
 ## 빠른 시작
@@ -125,10 +124,10 @@ https://github.com/user-attachments/assets/cfc41045-c9d8-4f86-8007-0122cbfffde2
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/screenshots/showcase-titan-blood-bosses.webp" width="100%" alt="리뷰 상태와 함께 카드로 표시된 Titan Blood의 보스들"><br><b><a href="https://apps.apple.com/app/titan-blood-td/id6829691445">Titan Blood</a></b>: 캐릭터, 타워, 이펙트 83개</td>
-<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="등장 위치별로 묶은 Overcleave의 픽셀 아트 적들"><br><b><a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme">Overcleave</a></b>: 등장 위치별로 묶은 적</td>
+<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="등장 위치별로 묶은 Overcleave의 픽셀 아트 적들"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">Overcleave</a></b>: 등장 위치별로 묶은 적</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="카드로 표시된 Land of Twenty Shrines의 유닛들"><br><b><a href="https://firstgame.lab.kiennt.com/?utm_source=assetcrew&amp;utm_medium=readme">Land of Twenty Shrines</a></b>: 게임에 원래 있던 폴더에서 읽어 온 유닛</td>
+<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="카드로 표시된 Land of Twenty Shrines의 유닛들"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">Land of Twenty Shrines</a></b>: 게임에 원래 있던 폴더에서 읽어 온 유닛</td>
 <td valign="top"><img src="docs/screenshots/showcase-one-sword-sect.webp" width="100%" alt="콘셉트, 모델, 애니메이션 단계가 있는 One Sword Sect의 캐릭터"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">One Sword Sect</a></b>: 콘셉트, 3D 모델, 클립을 한 페이지에</td>
 </tr>
 </table>

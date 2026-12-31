@@ -28,9 +28,8 @@
 </p>
 
 <p align="center">
-  Làm ra để phục vụ chính các game của chúng tôi: chơi <a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme"><b>Overcleave</b></a> ngay trên trình duyệt,
-  tải <b>Titan Blood</b> trên <a href="https://apps.apple.com/app/titan-blood-td/id6829691445">App Store</a> hoặc <a href="https://play.google.com/store/apps/details?id=com.titanbloodtd.game">Google Play</a>,<br>
-  hoặc <a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list"><b>vào wishlist</b></a> của One Sword Sect và Land of Twenty Shrines.
+  Làm ra để phục vụ chính các game của chúng tôi. Tải <b>Titan Blood</b> trên <a href="https://apps.apple.com/app/titan-blood-td/id6829691445">App Store</a> hoặc <a href="https://play.google.com/store/apps/details?id=com.titanbloodtd.game">Google Play</a>,<br>
+  hoặc <a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list"><b>vào wishlist</b></a> của Overcleave, One Sword Sect và Land of Twenty Shrines.
 </p>
 
 ## Bắt đầu nhanh
@@ -125,10 +124,10 @@ Một game thủ thành, một game deckbuilder pixel art, một game roguelite 
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/screenshots/showcase-titan-blood-bosses.webp" width="100%" alt="Các boss của Titan Blood hiện thành thẻ kèm trạng thái duyệt"><br><b><a href="https://apps.apple.com/app/titan-blood-td/id6829691445">Titan Blood</a></b>: 83 nhân vật, tháp và hiệu ứng</td>
-<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="Quái pixel art của Overcleave, nhóm theo nơi xuất hiện"><br><b><a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme">Overcleave</a></b>: quái được nhóm theo nơi xuất hiện</td>
+<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="Quái pixel art của Overcleave, nhóm theo nơi xuất hiện"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">Overcleave</a></b>: quái được nhóm theo nơi xuất hiện</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="Các unit của Land of Twenty Shrines hiện thành thẻ"><br><b><a href="https://firstgame.lab.kiennt.com/?utm_source=assetcrew&amp;utm_medium=readme">Land of Twenty Shrines</a></b>: các unit, đọc từ những thư mục game vốn đã có</td>
+<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="Các unit của Land of Twenty Shrines hiện thành thẻ"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">Land of Twenty Shrines</a></b>: các unit, đọc từ những thư mục game vốn đã có</td>
 <td valign="top"><img src="docs/screenshots/showcase-one-sword-sect.webp" width="100%" alt="Một nhân vật của One Sword Sect với các giai đoạn concept, model và animation"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">One Sword Sect</a></b>: concept, model 3D và clip trên cùng một trang</td>
 </tr>
 </table>

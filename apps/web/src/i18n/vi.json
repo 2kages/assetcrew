@@ -770,8 +770,6 @@
   "chat.setupRestart": "Cài rồi mà vẫn thấy dòng này? Khởi động lại studio để nó tìm thấy chương trình mới.",
   "demo.what": "Bản demo trực tuyến: duyệt một game mẫu. Thay đổi của bạn chỉ lưu trong trình duyệt này.",
   "demo.by": "Làm bởi {name}",
-  "demo.games": "Game thật",
-  "demo.gamesLead": "Các game này được duyệt trong AssetCrew bằng chính những trang này. File gốc của chúng không có trong bản demo: ở đây bạn xem studio làm việc và chỗ để chơi.",
   "demo.source": "Cài từ GitHub",
   "demo.reset": "Đặt lại",
   "demo.resetHint": "Bỏ mọi thay đổi bạn đã làm trong bản demo",

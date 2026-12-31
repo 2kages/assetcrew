@@ -28,9 +28,8 @@
 </p>
 
 <p align="center">
-  Made for our own games: play <a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme"><b>Overcleave</b></a> in your browser,
-  get <b>Titan Blood</b> on the <a href="https://apps.apple.com/app/titan-blood-td/id6829691445">App Store</a> or <a href="https://play.google.com/store/apps/details?id=com.titanbloodtd.game">Google Play</a>,<br>
-  or <a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list"><b>join the wishlist</b></a> for One Sword Sect and Land of Twenty Shrines.
+  Made for our own games. Get <b>Titan Blood</b> on the <a href="https://apps.apple.com/app/titan-blood-td/id6829691445">App Store</a> or <a href="https://play.google.com/store/apps/details?id=com.titanbloodtd.game">Google Play</a>,<br>
+  or <a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list"><b>join the wishlist</b></a> for Overcleave, One Sword Sect and Land of Twenty Shrines.
 </p>
 
 ## Quick start
@@ -125,10 +124,10 @@ A tower defense game, a pixel art deckbuilder, a slot-machine roguelite and a 3D
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/screenshots/showcase-titan-blood-bosses.webp" width="100%" alt="Bosses of Titan Blood as cards with their review state"><br><b><a href="https://apps.apple.com/app/titan-blood-td/id6829691445">Titan Blood</a></b>: 83 characters, towers and effects</td>
-<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="Pixel art enemies of Overcleave grouped by where they appear"><br><b><a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme">Overcleave</a></b>: enemies grouped by where they appear</td>
+<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="Pixel art enemies of Overcleave grouped by where they appear"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">Overcleave</a></b>: enemies grouped by where they appear</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="Units of Land of Twenty Shrines as cards"><br><b><a href="https://firstgame.lab.kiennt.com/?utm_source=assetcrew&amp;utm_medium=readme">Land of Twenty Shrines</a></b>: units, read from the folders the game already had</td>
+<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="Units of Land of Twenty Shrines as cards"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">Land of Twenty Shrines</a></b>: units, read from the folders the game already had</td>
 <td valign="top"><img src="docs/screenshots/showcase-one-sword-sect.webp" width="100%" alt="A character of One Sword Sect with concept, model and animation stages"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">One Sword Sect</a></b>: concept, 3D model and clips on one page</td>
 </tr>
 </table>

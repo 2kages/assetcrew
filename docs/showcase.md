@@ -2,7 +2,7 @@
 
 Four games in development, each with its own style and folder layout, reviewed in the same AssetCrew. The pictures and clips on this page are the studio itself, opened on the real projects.
 
-[Watch the 30-second video](media/games.mp4), or play the games at [2kages.com](https://2kages.com/?utm_source=assetcrew&utm_medium=showcase).
+[Watch the 30-second video](media/games.mp4), or see the games at [2kages.com](https://2kages.com/?utm_source=assetcrew&utm_medium=showcase).
 
 <a href="media/games.mp4"><img src="media/games.webp" width="100%" alt="Titan Blood, Overcleave, Land of Twenty Shrines and One Sword Sect opened one after the other in AssetCrew, each with two versions compared or a 3D clip playing"></a>
 
@@ -43,7 +43,7 @@ A map with its numbered build spots. The spots and the picture layers come from 
 
 ## Overcleave
 
-**Playable now:** [play in your browser](https://overcleave.vizshots.dev/?utm_source=assetcrew&utm_medium=showcase), no account needed · [wishlist](https://2kages.com/?utm_source=assetcrew&utm_medium=showcase#list)
+**In development:** [join the wishlist](https://2kages.com/?utm_source=assetcrew&utm_medium=showcase#list)
 
 The Rat King changed completely between two versions of his attack.
 
@@ -59,7 +59,7 @@ The redrawn Rat King in his concept round, waiting for a decision.
 
 ## Land of Twenty Shrines
 
-**In development:** [play the test build](https://firstgame.lab.kiennt.com/?utm_source=assetcrew&utm_medium=showcase) · [wishlist](https://2kages.com/?utm_source=assetcrew&utm_medium=showcase#list)
+**In development:** [join the wishlist](https://2kages.com/?utm_source=assetcrew&utm_medium=showcase#list)
 
 Two takes of the same axe swing. The difference is in the timing, so it only shows when both play together.
 
@@ -69,7 +69,7 @@ Two takes of the same axe swing. The difference is in the timing, so it only sho
 
 ## One Sword Sect
 
-**In development:** [wishlist](https://2kages.com/?utm_source=assetcrew&utm_medium=showcase#list)
+**In development:** [join the wishlist](https://2kages.com/?utm_source=assetcrew&utm_medium=showcase#list)
 
 A 3D character is reviewed in the same place as a sprite. In this game each clip in the model file is an animation slot, with its own **Approve** and note, and the model turns when you drag it.
 

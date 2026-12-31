@@ -28,8 +28,8 @@
 </p>
 
 <p align="center">
-  AssetCrew 原本是为我们自己的游戏做的：<a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme"><b>Overcleave</b></a> 可以直接在浏览器里玩，<b>Titan Blood</b> 可以在 <a href="https://apps.apple.com/app/titan-blood-td/id6829691445">App Store</a> 或 <a href="https://play.google.com/store/apps/details?id=com.titanbloodtd.game">Google Play</a> 下载，<br>
-  One Sword Sect 和 Land of Twenty Shrines 可以<a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list"><b>加入愿望单</b></a>。
+  AssetCrew 原本是为我们自己的游戏做的：<b>Titan Blood</b> 可以在 <a href="https://apps.apple.com/app/titan-blood-td/id6829691445">App Store</a> 或 <a href="https://play.google.com/store/apps/details?id=com.titanbloodtd.game">Google Play</a> 下载，<br>
+  Overcleave、One Sword Sect 和 Land of Twenty Shrines 可以<a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list"><b>加入愿望单</b></a>。
 </p>
 
 ## 快速开始
@@ -124,10 +124,10 @@ https://github.com/user-attachments/assets/cfc41045-c9d8-4f86-8007-0122cbfffde2
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/screenshots/showcase-titan-blood-bosses.webp" width="100%" alt="Titan Blood 的 Boss 卡片，附带评审状态"><br><b><a href="https://apps.apple.com/app/titan-blood-td/id6829691445">Titan Blood</a></b>：角色、防御塔和特效共 83 个</td>
-<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="Overcleave 的像素风敌人，按出现地点分组"><br><b><a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme">Overcleave</a></b>：按出现地点分组的敌人</td>
+<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="Overcleave 的像素风敌人，按出现地点分组"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">Overcleave</a></b>：按出现地点分组的敌人</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="Land of Twenty Shrines 的单位卡片"><br><b><a href="https://firstgame.lab.kiennt.com/?utm_source=assetcrew&amp;utm_medium=readme">Land of Twenty Shrines</a></b>：单位素材，直接从游戏原有的文件夹读取</td>
+<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="Land of Twenty Shrines 的单位卡片"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">Land of Twenty Shrines</a></b>：单位素材，直接从游戏原有的文件夹读取</td>
 <td valign="top"><img src="docs/screenshots/showcase-one-sword-sect.webp" width="100%" alt="One Sword Sect 的一个角色，包含概念图、模型和动画阶段"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">One Sword Sect</a></b>：概念图、3D 模型和动画片段在同一页</td>
 </tr>
 </table>

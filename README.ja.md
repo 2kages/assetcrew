@@ -28,9 +28,8 @@
 </p>
 
 <p align="center">
-  もともと自分たちのゲームのために作ったツールです。<a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme"><b>Overcleave</b></a>はブラウザで遊べます。<br>
-  <b>Titan Blood</b>は<a href="https://apps.apple.com/app/titan-blood-td/id6829691445">App Store</a>と<a href="https://play.google.com/store/apps/details?id=com.titanbloodtd.game">Google Play</a>で配信中です。<br>
-  One Sword SectとLand of Twenty Shrinesは<a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list"><b>ウィッシュリストに登録</b></a>できます。
+  もともと自分たちのゲームのために作ったツールです。<b>Titan Blood</b>は<a href="https://apps.apple.com/app/titan-blood-td/id6829691445">App Store</a>と<a href="https://play.google.com/store/apps/details?id=com.titanbloodtd.game">Google Play</a>で配信中です。<br>
+  Overcleave、One Sword Sect、Land of Twenty Shrinesは<a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list"><b>ウィッシュリストに登録</b></a>できます。
 </p>
 
 ## クイックスタート
@@ -125,10 +124,10 @@ https://github.com/user-attachments/assets/cfc41045-c9d8-4f86-8007-0122cbfffde2
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/screenshots/showcase-titan-blood-bosses.webp" width="100%" alt="レビュー状態付きのカードで並ぶTitan Bloodのボス"><br><b><a href="https://apps.apple.com/app/titan-blood-td/id6829691445">Titan Blood</a></b>：キャラクター、タワー、エフェクトを合わせて83点</td>
-<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="出現場所ごとにまとめたOvercleaveのピクセルアートの敵"><br><b><a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme">Overcleave</a></b>：出現場所ごとにまとめた敵</td>
+<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="出現場所ごとにまとめたOvercleaveのピクセルアートの敵"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">Overcleave</a></b>：出現場所ごとにまとめた敵</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="カードで並ぶLand of Twenty Shrinesのユニット"><br><b><a href="https://firstgame.lab.kiennt.com/?utm_source=assetcrew&amp;utm_medium=readme">Land of Twenty Shrines</a></b>：ゲームに元からあるフォルダーから読み込んだユニット</td>
+<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="カードで並ぶLand of Twenty Shrinesのユニット"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">Land of Twenty Shrines</a></b>：ゲームに元からあるフォルダーから読み込んだユニット</td>
 <td valign="top"><img src="docs/screenshots/showcase-one-sword-sect.webp" width="100%" alt="コンセプト、モデル、アニメーションの各段階が並ぶOne Sword Sectのキャラクター"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">One Sword Sect</a></b>：コンセプト、3Dモデル、クリップを1ページに表示</td>
 </tr>
 </table>
