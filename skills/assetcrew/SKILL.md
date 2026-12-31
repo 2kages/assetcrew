@@ -43,8 +43,8 @@ Answer an item by writing a new version next to the one it names (section 2; a U
 - A new try of an existing item is a **candidate** of it, never a new item: `ui/<group>/<name>/<candidate>/<state>.png`, or `{item: <id>, candidate: <label>}` in the catalog. States (normal / pressed / disabled) are **states** of one item: `ui/<group>/<name>/<state>.png`.
 - No model / try / state words in item ids (`chest_gpt` is a candidate `gpt` of `chest`). Ids: lower-case kebab, one language.
 - Write `category`, `feature`, tags (`source:exploration|shipped`, `style:`…) into `<base>/catalog.yaml`, a `<file>.meta.json` sidecar, `entity.json` or audio `meta.json`, in the same change as the files.
-- Audio can't be seen: give every audio item `names`, `description` (when it plays, what it should sound like) and `image` (repo-relative picture of that moment) or `entity` in `audio/<kind>/<id>/meta.json`, so the reviewer knows what to listen for.
-- `assetcrew lint` after a batch: no new unclassified items, no look-alikes. The person accepts suggestions and picks candidates in the studio Inbox.
+- Audio can't be seen: give every audio item `names`, `description` (when it plays, what it should sound like) and `image` (repo-relative picture of that moment) or `entity` so the reviewer knows what to listen for. Write them in `audio/<kind>/<id>/meta.json`; when the sounds have no folder of their own (`sfx/<id>.ogg`, a plugin's format), in the item's `audio:` entry of the catalog, by the id the studio shows.
+- `assetcrew lint` after a batch: no new unclassified items, no look-alikes, no sound without a description. The person accepts suggestions and picks candidates in the studio Inbox.
 
 ## 4. Check it shows up (do not skip)
 ```sh

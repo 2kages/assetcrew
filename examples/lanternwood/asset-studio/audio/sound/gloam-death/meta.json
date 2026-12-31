@@ -1,0 +1,11 @@
+{
+  "names": {
+    "en": "Gloam creature fades",
+    "vi": "Sinh vật Bóng Tối tan biến"
+  },
+  "description": {
+    "en": "Any small creature of the Gloam is defeated and dissolves into smoke: a soft breathy puff that thins out to nothing. It should sound like real air and cloth, not a synth sweep.",
+    "vi": "Một sinh vật Bóng Tối nhỏ bị hạ và tan thành khói: tiếng phụt nhẹ như hơi thở, mỏng dần rồi mất. Nên nghe như hơi gió và vải thật, không phải tiếng quét của synth."
+  },
+  "entity": "gloamling"
+}

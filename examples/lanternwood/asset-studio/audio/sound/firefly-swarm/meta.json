@@ -1,0 +1,11 @@
+{
+  "names": {
+    "en": "Firefly swarm",
+    "vi": "Bầy đom đóm"
+  },
+  "description": {
+    "en": "The Firefly Hive sends out a swarm: a soft, warm flutter of many tiny wings that rises and drifts away. Friendly magic, not an angry buzz.",
+    "vi": "Tổ Đom đóm thả một bầy ra: tiếng nhiều đôi cánh nhỏ rung nhẹ, ấm, dâng lên rồi bay xa. Phép của phe ta, không phải tiếng vo ve dữ dằn."
+  },
+  "entity": "firefly-hive"
+}

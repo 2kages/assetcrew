@@ -68,6 +68,7 @@ voice `gemini-tts` Gemini 3.8 Flash TTS about $0.002 per line.
 - Describe the item for the reviewer once (and when its purpose changes) in `audio/<kind>/<id>/meta.json`, next to the
   version folders: `names` `{en, vi?}`, `description` (when it plays in the game and what it should sound like, in the
   person's language), and `image` (repo-relative concept / screenshot of that moment) or `entity` (id whose concept is
-  shown). Keep the item's other keys (`category`, `feature`, `tags`) when you add these.
+  shown). Keep the item's other keys (`category`, `feature`, `tags`) when you add these. The script says so after a run when the
+  studio shows no description.
 - Tell the person what to review (id, version, takes), the scores and the cost. Agents never approve; review state is the
   person's (docs/sync.md).

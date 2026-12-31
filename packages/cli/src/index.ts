@@ -31,7 +31,7 @@ Usage: assetcrew <group> <command> [options]
       type: entity | concept | slot | version | audio | map | ui. Prints the context block an agent receives.
   lint [--project <id>] [--domain ui|entity|audio] [--json]
       Organisation check (docs/organize.md): unclassified items, look-alike duplicates (same name but a model / try / state
-      token), ids that break the id rules, and how many auto-classifier suggestions wait in the Inbox. Exit 3 when anything is reported.
+      token), ids that break the id rules, sounds without a description (docs/sync.md), and how many auto-classifier suggestions wait in the Inbox. Exit 3 when anything is reported.
   import scan <folder> [--mapping <layout.yaml>] [--json]
       Check a game folder against the standard storage layout (docs/import.md), or against a mapping file. Read-only.
 
@@ -202,10 +202,10 @@ async function main() {
     return 0;
   }
   if (pos[0] === "lint") {
-    const { orgLint } = await import("../../../apps/server/src/orgRoutes.ts");
+    const { orgLint } = await import("../../../apps/server/src/orgRoutes.ts"); const { lintOk } = await import("../../../apps/server/src/organize.ts");
     const l = orgLint(pick());
     if (typeof flags.domain === "string") for (const d of Object.keys(l.domains)) if (d !== flags.domain) delete (l.domains as any)[d];
-    const ok = Object.values(l.domains).every((d) => !d!.unclassified.length && !d!.duplicates.length && !d!.badIds.length);
+    const ok = Object.values(l.domains).every((d) => lintOk(d!));
     if (flags.json) { console.log(JSON.stringify({ ...l, ok }, null, 1)); return ok ? 0 : 3; }
     for (const [d, x] of Object.entries(l.domains)) {
       const top = (r: Record<string, number>) => Object.entries(r).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ") || "none";
@@ -216,8 +216,9 @@ async function main() {
       for (const g of x!.duplicates.slice(0, 20)) console.log(`  look-alike (${g.reason}) → ${g.key}: ${g.ids.join(", ")}`);
       if (x!.duplicates.length > 20) console.log(`  … +${x!.duplicates.length - 20} more look-alike groups`);
       if (x!.badIds.length) console.log(`  id rules: ${x!.badIds.slice(0, 8).join(", ")}${x!.badIds.length > 8 ? ` … +${x!.badIds.length - 8}` : ""} (lower-case kebab, one separator style)`);
+      if (x!.undescribed?.length) console.log(`  no description: ${x!.undescribed.slice(0, 12).join(", ")}${x!.undescribed.length > 12 ? ` … +${x!.undescribed.length - 12}` : ""} (say when each one plays and what it should sound like: docs/sync.md)`);
     }
-    console.log(ok ? "OK: everything is classified, no look-alikes." : "Fix: accept the suggestions in the studio Inbox, or write category / feature into the catalog (docs/organize.md).");
+    console.log(ok ? "OK: everything is classified, no look-alikes, every sound has a description." : "Fix: accept the suggestions in the studio Inbox, or write category / feature (sounds: also description) into the catalog (docs/organize.md).");
     return ok ? 0 : 3;
   }
   if (key === "entity ls") {

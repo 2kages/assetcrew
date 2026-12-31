@@ -2,14 +2,14 @@ import type { Hono } from "hono";
 import type {
   DsItem, OrgApplyResult, OrgDomain, OrgLint, OrgOp, OrgSuggestion, Shown, UiComponent,
 } from "../../../packages/schema/src/index.ts";
-import { kebab, lintDomain, orgConfig, suggest, type OrgEntry, type SuggestItem } from "./organize.ts";
+import { kebab, lintDomain, lintOk, orgConfig, suggest, type OrgEntry, type SuggestItem } from "./organize.ts";
 import type { Decision } from "../../../packages/schema/src/redo.ts";
 import { HttpError, type Studio } from "./studio.ts";
 
 /**
  * Organisation routes (docs/organize.md, docs/contract.md):
  *   GET  /org/suggest?domain=  auto-classifier suggestions (never applied by themselves)
- *   GET  /org/lint             unclassified items, look-alike duplicates, id problems
+ *   GET  /org/lint             unclassified items, look-alike duplicates, id problems, sounds without a description
  *   GET  /org/catalog          the effective classification in catalog-file shape (what an agent writes into the game repo)
  *   POST /org/apply {ops}      bulk changes in one overlay write and one event
  */
@@ -45,7 +45,9 @@ export function orgLint(s: Studio): OrgLint {
     const items = orgItems(s, d); if (!items.length) continue;
     domains[d] = lintDomain(d, items, cfg, sugg.filter((x) => x.domain === d).length, specs);
   }
-  const ok = Object.values(domains).every((x) => !x!.unclassified.length && !x!.duplicates.length && !x!.badIds.length);
+  // a sound cannot be seen: one with something to play needs a line that says what it is for
+  if (domains.audio) domains.audio.undescribed = s.audio().filter((a) => !a.archived && a.takes.length && !a.description).map((a) => a.id);
+  const ok = Object.values(domains).every((x) => lintOk(x!));
   return { project: s.cfg.id, ok, domains };
 }
 

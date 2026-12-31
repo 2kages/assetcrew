@@ -178,6 +178,8 @@ export class Studio {
     finally { this.adopting = undefined; }
   }
   /** What the disk holds now, not what the last scan found: an approval is compared with it. */
+  /** The catalog file changed: read it again now. */
+  catalogChanged() { this.catalogCache = undefined; }
   rescan() { this.adapter.changed?.(""); this.catalogCache = undefined; this.recheck(); }
   /** Seal what is approved, unless it is not what the page showed. Sealed first: a file written in between then has another revision. */
   private sealShown(what: string, b: StatusCall, ship: Ship, now: () => OnScreen, versions: Ver[], ids = versions.map((v) => v.id)): Approved {
@@ -581,25 +583,38 @@ export class Studio {
   audio(): AudioItem[] {
     let thumbs: Map<string, string | undefined> | undefined; // entity id → picked concept thumb, built once when an item names an entity
     const thumb = (id: string) => (thumbs ??= new Map(this.rawAll().map((r) => [r.id, this.applyOverlay(r).thumb]))).get(id);
-    return this.audioBase().map((a) => ({ ...a, ...this.audioInfo(a, thumb) }));
+    const all = this.audioBase(); const users = new Map<string, number>(); // folder → how many sounds have it
+    const folders = (a: AudioItem) => [...new Set([a.path, ...a.takes.map((t) => path.posix.dirname(t.path))])].filter((d) => d && !d.startsWith("~"));
+    for (const a of all) for (const d of folders(a)) users.set(d, (users.get(d) ?? 0) + 1);
+    // the sound's own folder: no other sound is in it and it is named after the sound (`hit/v01/A.ogg`, `hit/A.ogg`; not `sfx/hit.ogg`)
+    const own = (a: AudioItem) => folders(a).find((d) => users.get(d) === 1 && path.posix.basename(d).includes(a.id.split("/").pop()!));
+    return all.map((a) => ({ ...a, ...this.audioInfo(a, own(a), thumb) }));
   }
   /**
-   * What an audio item is for, from the item's own `meta.json` (`<item>/meta.json`, next to the version folders):
-   * `names`, `description` (when it plays, what it should sound like), `image` (a picture of that moment, repo-relative)
-   * and `entity` (the character / enemy it belongs to; its picked concept is the picture when `image` is absent).
+   * What an audio item is for: `names`, `description` (when it plays, what it should sound like), `image` (a picture of
+   * that moment, repo-relative) and `entity` (the character / enemy it belongs to; its picked concept is the picture when
+   * `image` is absent). Read from the `meta.json` in the sound's own folder (next to the version folders or the takes), then, for
+   * each field it leaves out, from the item's entry in the catalog, which works for every layout and storage adapter.
+   * Two kinds that share an id need their own catalog keys (`sound/boss`): one text cannot be about both.
+   * A folder several sounds share (`sfx/<id>.ogg`) is no item's own, so a `meta.json` there describes none of them.
    * Unknown keys and wrong types are dropped; an image outside the project root is ignored.
    */
-  private audioInfo(a: AudioItem, thumb: (id: string) => string | undefined): Partial<AudioItem> {
-    if (!a.path || a.path.startsWith("~")) return {};
-    const r = resolveProjectFile(this.cfg, `${a.path}/meta.json`); if ("status" in r) return {};
-    let m: any; try { m = JSON.parse(fs.readFileSync(r.file, "utf8")); } catch { return {}; }
-    if (!m || typeof m !== "object") return {};
-    const names = asNames(m.names); const description = typeof m.description === "string" ? m.description.trim() || undefined : asNames(m.description);
-    const entity = typeof m.entity === "string" && ID_RE.test(m.entity) ? m.entity : undefined;
-    let image: string | undefined;
-    if (typeof m.image === "string" && m.image && !("status" in resolveProjectFile(this.cfg, m.image))) image = this.url(m.image);
-    else if (entity) image = thumb(entity);
-    return { ...(names ? { names: { ...a.names, ...names } } : {}), ...(description ? { description } : {}), ...(image ? { image } : {}), ...(entity ? { entity } : {}) };
+  private audioInfo(a: AudioItem, folder: string | undefined, thumb: (id: string) => string | undefined): Partial<AudioItem> {
+    const read = (m: any) => {
+      if (!m || typeof m !== "object") return {};
+      const names = asNames(m.names); const description = typeof m.description === "string" ? m.description.trim() || undefined : asNames(m.description);
+      const entity = typeof m.entity === "string" && ID_RE.test(m.entity) ? m.entity : undefined;
+      const image = typeof m.image === "string" && m.image && !("status" in resolveProjectFile(this.cfg, m.image)) ? this.url(m.image) : undefined;
+      return { ...(names ? { names } : {}), ...(description ? { description } : {}), ...(image ? { image } : {}), ...(entity ? { entity } : {}) };
+    };
+    let own: unknown;
+    if (folder) {
+      const r = resolveProjectFile(this.cfg, `${folder}/meta.json`);
+      if (!("status" in r)) try { own = JSON.parse(fs.readFileSync(r.file, "utf8")); } catch { /* not readable: the catalog still counts */ }
+    }
+    const x: Partial<AudioItem> = { ...read(this.layerCtx("audio").catalog.about[a.id]), ...read(own) };
+    const image = x.image ?? a.image ?? (x.entity ? thumb(x.entity) : undefined);
+    return { ...x, ...(x.names ? { names: { ...a.names, ...x.names } } : {}), ...(image ? { image } : {}) };
   }
   /**
    * The game's sounds and those added in the studio. Two of different kinds may share an id (`audio/music/boss` and

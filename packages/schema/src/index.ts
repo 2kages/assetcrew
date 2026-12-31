@@ -193,11 +193,11 @@ export interface AudioItem extends OrgFields, RedoInfo {
   pick?: string;
   note?: string;
   takes: { id: string; url: string; path: string; model?: string; seconds?: number; cost?: number; /** what a tool or an agent noticed in this take */ checks?: Check[]; /** changes when the file is overwritten; approving sends it back with `files: [path]` */ rev?: string }[];
-  /** what the sound is for: when it plays in the game and what it should sound like (item `meta.json` `description`) */
+  /** what the sound is for: when it plays in the game and what it should sound like (`description` in the item's `meta.json` or its catalog entry) */
   description?: Names | string;
-  /** URL of a picture of that moment: the item `meta.json` `image` (repo-relative), else the picked concept of its `entity` */
+  /** URL of a picture of that moment: its `image` (repo-relative; item `meta.json` or catalog), else the picked concept of its `entity` */
   image?: string;
-  /** the entity (character, enemy…) the sound belongs to (item `meta.json` `entity`) */
+  /** the entity (character, enemy…) the sound belongs to (`entity`; item `meta.json` or catalog) */
   entity?: string;
   /** how each version was made, from its `meta.json` (native: `audio/<kind>/<id>/<version>/meta.json`); versions without one are left out */
   versions?: Provenance[];
@@ -331,6 +331,8 @@ export interface OrgLintDomain {
   duplicates: { key: string; ids: string[]; reason: "model" | "try" | "state" | "same-name" }[];
   /** ids that break the id rules (upper case, spaces, mixed separators) */
   badIds: string[];
+  /** audio only: sounds with takes and no `description` (the reviewer cannot tell what they are for) */
+  undescribed?: string[];
   /** items that hold merged members */
   merged: number;
   suggestions: number;

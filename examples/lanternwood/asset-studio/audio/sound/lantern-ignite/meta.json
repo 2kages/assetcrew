@@ -1,0 +1,11 @@
+{
+  "names": {
+    "en": "Lantern lights up",
+    "vi": "Thắp đèn lồng"
+  },
+  "description": {
+    "en": "A lantern at the shrine catches fire, at the start of a level or when it is lit again: a small spark, then a warm flame that settles. The player should feel safe.",
+    "vi": "Một chiếc đèn ở miếu bén lửa, lúc vào màn hoặc khi được thắp lại: tia lửa nhỏ, rồi ngọn lửa ấm cháy ổn định. Người chơi phải thấy an toàn."
+  },
+  "entity": "lantern-shrine"
+}

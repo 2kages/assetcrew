@@ -94,8 +94,8 @@ describe("demo project lanternwood loads as shipped", () => {
     const click = audio.find((a: any) => a.id === "ui-click");
     expect(click.image).toMatch(/^\/files\/lanternwood\/asset-studio\/ui\/button\/primary\.png$/);
     await get(click.image);
-    // an item without one keeps the generated name and has no description
-    const battle = audio.find((a: any) => a.id === "gloam-battle");
-    expect(battle.description).toBeUndefined(); expect(battle.image).toBeUndefined();
+    // the demo shows it on every sound, in both languages, with a picture that loads
+    for (const a of audio) { expect(a, a.id).toMatchObject({ names: { en: expect.any(String), vi: expect.any(String) }, description: { en: expect.any(String), vi: expect.any(String) }, image: expect.stringMatching(/^\/files\//) }); await get(a.image); }
+    expect((await get("/api/p/lanternwood/org/lint")).domains.audio.undescribed).toEqual([]);
   });
 });

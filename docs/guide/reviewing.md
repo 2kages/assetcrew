@@ -315,7 +315,7 @@ Open **Audio**. Each row is one sound, with its versions and takes.
 
 <img src="../screenshots/guide-audio.webp" width="100%" alt="The Audio page: rows of sounds with play buttons for each take and review buttons">
 
-1. Read the description, if there is one. It says when the sound plays in the game. **Belongs to** links to its entity.
+1. Read the description. It says when the sound plays in the game. **Belongs to** links to its entity. If some sounds have none, a note at the top counts them: **Ask an agent to describe them** puts the request in the chat box, and you send it.
 2. Click ▶ on each take. Starting one stops the one before.
 3. The buttons on the row act on the take you played last. Click **Approve v02 A** or **Send back v02 A**.
 

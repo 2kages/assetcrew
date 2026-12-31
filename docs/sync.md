@@ -81,7 +81,11 @@ Rules:
 1. **Never overwrite.** Each generation is a new round `r<N+1>` or a new version `v<NN+1>`. The person compares versions in the studio; an overwritten file loses the one they liked.
 2. Ids: letters, digits, `_ . -`, starting with a letter or digit. Reuse the entity id the studio shows (`@mention` blocks carry it, with the state and the person's review note).
 3. Write `round.json` / `meta.json` (a map: its `maps/<id>.meta.json` sidecar) with at least `model`, `cost` (USD, 0 for free paths) and `prompt` or `note`, so the card's details drawer says how it was made.
-4. A sound cannot be seen, so describe every audio item for the person who reviews it, in the item's own `audio/<kind>/<id>/meta.json` (next to the version folders): `names` `{en, vi?}`, `description` `{en, vi?}` or a string (when it plays in the game and what it should sound like, in the reviewer's language), and a picture of that moment: `image` (repo-relative path to a concept, screenshot or UI part) or `entity` (the id of the character / enemy it belongs to; its picked concept is shown). The audio page shows them on the row; without them the reviewer only sees an id.
+4. A sound cannot be seen, so describe every audio item for the person who reviews it: `names` `{en, vi?}`, `description` `{en, vi?}` or a string (when it plays in the game and what it should sound like, in the reviewer's language), and a picture of that moment: `image` (repo-relative path to a concept, screenshot or UI part) or `entity` (the id of the character / enemy it belongs to; its picked concept is shown). The audio page shows them on the row; without them the reviewer only sees an id. Where to write them, in any game:
+   - the item's own `audio/<kind>/<id>/meta.json` (next to the version folders), when each sound has a folder of its own named after it, as in the standard layout;
+   - else the item's entry under `audio:` in the catalog (`docs/organize.md`), by the id the studio shows. It works for every layout and every storage adapter (`sfx/<id>.ogg`, a plugin's format, a sound added in the studio). A field set in both places comes from the item's `meta.json`.
+
+   `assetcrew lint` lists the sounds that have a take and no `description`.
 5. A new entity needs `entity.json` with `kind` (otherwise it gets the project's default kind).
 6. Check it arrived (the studio caches the scan for 3 s; an open page updates by itself):
    ```sh
@@ -96,7 +100,7 @@ Rules:
 Every generated asset gets a level 1 / level 2 place, and a new try of an existing item is a candidate of that item, not a new item (`docs/organize.md`). Write `category`, `feature` and tags into the catalog (`<base>/catalog.yaml`) or a sidecar (`<file>.meta.json`, `entity.json`, audio `meta.json`) in the same change as the files; standard-layout UI parts put states and candidates in folders (`ui/<group>/<name>/<candidate>/<state>.png`). Then:
 
 ```sh
-assetcrew lint                     # unclassified items, look-alike duplicates (same name but a model / try / state word), id problems
+assetcrew lint                     # unclassified items, look-alike duplicates (same name but a model / try / state word), id problems, sounds without a description
 ```
 
 Merges, picks and moves made by the person in the studio live in the overlay; `curl -s $S/org/catalog?from=studio` lists them in catalog shape when they should move into the game repo.

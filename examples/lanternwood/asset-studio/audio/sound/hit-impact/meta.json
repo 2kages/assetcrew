@@ -1,0 +1,11 @@
+{
+  "names": {
+    "en": "Hit impact",
+    "vi": "Trúng đòn"
+  },
+  "description": {
+    "en": "A blow or an arrow lands on any creature of the Gloam: a short, dull, physical thump. One shared sound for every hit, so it must not tire the ear.",
+    "vi": "Đòn đánh hoặc mũi tên trúng bất kỳ sinh vật Bóng Tối nào: tiếng bịch ngắn, đục, có lực. Một âm dùng chung cho mọi cú trúng nên nghe nhiều không được mệt tai."
+  },
+  "image": "asset-studio/entities/thornhound/concept/r1/C.webp"
+}

@@ -52,7 +52,11 @@ export interface OrgConfig {
   /** catalog files (repo-relative); default `<layout base>/catalog.yaml` and `.json` */
   catalog?: string | string[];
 }
-export interface Catalog { ui: Record<string, OrgEntry>; entity: Record<string, OrgEntry>; audio: Record<string, OrgEntry> }
+export interface Catalog {
+  ui: Record<string, OrgEntry>; entity: Record<string, OrgEntry>; audio: Record<string, OrgEntry>;
+  /** audio id → its whole entry as written: what the sound is for (`names`, `description`, `image`, `entity`), checked where it is used */
+  about: Record<string, Record<string, unknown>>;
+}
 
 export const UI_CATEGORIES = ["screen", "component", "icon", "background", "font", "fx"] as const;
 
@@ -129,13 +133,17 @@ const asEntry = (v: any): OrgEntry | undefined => {
 };
 /** Read the catalog index file(s) written in the game repo by the agents that generated the assets. */
 export function readCatalog(cfg: ProjectConfig): Catalog {
-  const out: Catalog = { ui: {}, entity: {}, audio: {} };
+  const out: Catalog = { ui: {}, entity: {}, audio: {}, about: {} };
   for (const rel of catalogFiles(cfg)) {
     const r = resolveProjectFile(cfg, rel); if ("status" in r) continue;
     const y = readYaml<any>(r.file); if (!y || typeof y !== "object") continue;
     for (const [k, d] of [["ui", "ui"], ["entities", "entity"], ["entity", "entity"], ["audio", "audio"]] as const) {
       const sec = y[k]; if (!sec || typeof sec !== "object") continue;
-      for (const [id, v] of Object.entries(sec)) { const e = asEntry(v); if (e) out[d][id] = { ...out[d][id], ...e }; }
+      for (const [id, v] of Object.entries(sec)) {
+        const e = asEntry(v); if (!e) continue;
+        out[d][id] = { ...out[d][id], ...e };
+        if (d === "audio") out.about[id] = { ...out.about[id], ...(v as object) };
+      }
     }
   }
   return out;
@@ -436,6 +444,8 @@ const dropModels = (name: string, cfg: OrgConfig) => { const ex = new Set((cfg.m
 
 // ---- lint ----------------------------------------------------------------------
 const BAD_ID = (id: string) => /[A-Z\s]/.test(id) || id.split("/").some((seg) => seg.includes("-") && seg.includes("_"));
+/** Nothing for the agent to fix in this domain. */
+export const lintOk = (d: OrgLintDomain) => !d.unclassified.length && !d.duplicates.length && !d.badIds.length && !d.undescribed?.length;
 export function lintDomain(domain: OrgDomain, items: (SuggestItem & { members?: number })[], cfg: OrgConfig, suggestions: number, specs?: Map<string, DsItem>): OrgLintDomain {
   const live = items;
   const byCategory: Record<string, number> = {}; const byFeature: Record<string, number> = {};

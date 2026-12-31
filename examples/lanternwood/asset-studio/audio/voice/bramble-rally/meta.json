@@ -1,0 +1,11 @@
+{
+  "names": {
+    "en": "Bramble's rally",
+    "vi": "Bramble hô quân"
+  },
+  "description": {
+    "en": "Bramble calls to the other wardens when a wave is coming: \"The lanterns still burn. Hold the path!\" A deep, steady, kind voice; every word must be clear over the battle music.",
+    "vi": "Bramble gọi đồng đội khi một đợt quái sắp tới: \"The lanterns still burn. Hold the path!\" (Đèn vẫn cháy. Giữ lấy con đường!). Giọng trầm, vững, hiền; phải nghe rõ từng chữ trên nền nhạc đánh."
+  },
+  "entity": "bramble"
+}

@@ -71,12 +71,17 @@ entities:
   wolf: { feature: waves, tags: [tier:1] }
 audio:
   ui-click: { feature: menus }
+  hit:                                                                     # what the sound is for (docs/sync.md)
+    feature: combat
+    names: { en: Hit }
+    description: { en: "An arrow lands on an enemy: a short, dull thump." }
+    entity: wolf                                                           # or image: <repo-relative picture>
 ```
 
 **Sidecars** next to the asset, for one item at a time:
 - UI: `<file>.meta.json`, or `<item folder>.meta.json` next to a folder of state files (`ui/button/primary.meta.json`), with the same fields as a catalog entry.
 - Entities: `category`, `feature`, `tags` in `entity.json`.
-- Audio: `audio/<kind>/<id>/meta.json`. When two kinds share an id, the catalog key is `<kind>/<id>`. The same file carries what the sound is for: `names`, `description`, `image`, `entity` (`docs/sync.md`).
+- Audio: `audio/<kind>/<id>/meta.json`. When two kinds share an id, the catalog key is `<kind>/<id>`. The same file carries what the sound is for: `names`, `description`, `image`, `entity` (`docs/sync.md`). When several sounds share one folder (`sfx/<id>.ogg`), these go into each sound's catalog entry instead.
 
 **Layout paths** (standard layout) put states and candidates where the studio finds them without metadata:
 
@@ -128,12 +133,12 @@ Game UI → UI components, entity lists and Audio share one mechanism:
 ## Checks
 
 - **Auto-classifier** (`GET /org/suggest`): suggests, never applies. It reads group, name and folder words (English defaults plus the project's `words`), design-system component specs (a spec id means `component`; spec `states` confirm state merges), the folder (`research`, `concepts`, `drafts`… → `source:exploration`; `assets`, `public`, `res`… → `source:shipped`), and look-alikes: names equal once a model token (`gpt`, `nb3`, `mj`, `flux`…), a try token (`v2`, `r3`, `alt`) or a trailing state word (`pressed`, `disabled`, only next to an existing base item) is removed. Dismissed suggestions do not come back.
-- **`assetcrew lint`** (`GET /org/lint`): per domain, counts per category and feature, unclassified ids, look-alike duplicates (model / try / state, and the same name twice in one category and feature), bad ids, suggestions waiting. Exit 3 when anything is reported. Run it after a generation batch.
+- **`assetcrew lint`** (`GET /org/lint`): per domain, counts per category and feature, unclassified ids, look-alike duplicates (model / try / state, and the same name twice in one category and feature), bad ids, sounds with a take and no `description`, suggestions waiting. Exit 3 when anything is reported. Run it after a generation batch.
 
 ## Checklist for an agent that generates assets
 
 1. Pick the item id first: reuse the id the studio shows; a new id follows the id rules above.
 2. A new try of an existing item is a **candidate** of it (`ui/<group>/<name>/<candidate>/…`, or `{item, candidate}` in the catalog), never a new item. A new state is a **state** of it.
 3. Write the item's `category`, `feature` and `source:` tag into the catalog or the sidecar in the same change as the files.
-4. Run `assetcrew lint`: no new unclassified items, no new look-alikes.
+4. Run `assetcrew lint`: no new unclassified items, no new look-alikes, no sound without a description.
 5. Tell the person what to review (the item, and for candidates that a pick is needed).

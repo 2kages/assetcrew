@@ -22,10 +22,11 @@ asset-studio/
   entities/<id>/model/<name>.glb        3D model (stage "model")
   audio/<sound|music|voice>/<id>/<vNN>/<take>.ogg   (ogg | mp3 | wav | m4a)
   audio/<sound|music|voice>/<id>/<vNN>/meta.json    optional {model, cost, prompt, note, time, takes{<take>: {model, cost, seconds}}}
+  audio/<sound|music|voice>/<id>/meta.json          what the sound is for {names, description, image | entity} (docs/sync.md)
   maps/<id>.png
   maps/<id>.meta.json                   optional sidecar {model, cost, prompt, note, time}
   ui/<group>/<name>.png                 one UI part (or <name>/<state>.png, <name>/<candidate>/<state>.png: docs/organize.md)
-  catalog.yaml                          optional: category / feature / tags, merges (docs/organize.md)
+  catalog.yaml                          optional: category / feature / tags, merges; what each sound is for when it has no folder of its own (docs/organize.md)
   ui/tokens.json                        optional: flat [{id, group, value, use?}] or nested JSON (see design-system.md)
   design/design-system.yaml             optional: the game's design system (docs/design-system.md)
 ```

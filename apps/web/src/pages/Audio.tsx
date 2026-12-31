@@ -7,7 +7,7 @@ import { Checks } from "../components/Checks";
 import { PlayButton } from "../components/PlayButton";
 import { ItemNote, noteIsOld, onScreen, redoBody, RedoLine, ReviewButtons } from "../components/Review";
 import { useT } from "../i18n";
-import { act } from "../store";
+import { act, useStudio } from "../store";
 import { pickName, seg, type AudioItem, type ReviewState, type Shown } from "../types";
 import { useProject } from "../layout/project";
 import { useQueryParam } from "../layout/urlState";
@@ -53,6 +53,7 @@ export function AudioPage() {
         <label className="check"><input type="checkbox" checked={archived} onChange={(e) => setArchivedQ(e.target.checked ? "1" : "")} /> {t("entity.showArchived")}</label>
         <span className="grow" /><button className="btn btn-primary" onClick={() => setAdding(true)}>＋ {t("audio.add")}</button>
       </div>
+      <Undescribed n={undescribed(list.data ?? []).length} />
       <Async state={list}>{() => (
         <div className="org-layout">
           <aside className="org-side"><OrgTree v={v} title={t("org.tree")} /></aside>
@@ -75,6 +76,20 @@ export function AudioPage() {
       {adding && <AddAudio onClose={() => setAdding(false)} onAdd={(body) => run(async () => { await api.post(base, body); setAdding(false); })} />}
     </div>
   );
+}
+
+/** Sounds with something to play that do not say what they are for (`assetcrew lint` lists the same ones). */
+export const undescribed = (list: AudioItem[]) => list.filter((a) => !a.archived && a.takes.length > 0 && !a.description);
+
+/** Says how many sounds lack a description, and puts the request for them in the chat box (the person sends it). */
+export function Undescribed({ n }: { n: number }) {
+  const { t } = useT();
+  if (!n) return null;
+  const ask = () => {
+    const text = t("audio.describeAsk"), typed = useStudio.getState().draft.trimEnd();
+    useStudio.setState({ draft: !typed ? text : typed.includes(text) ? typed : `${typed}\n${text}`, chatOpen: true, chatCollapsed: false });
+  };
+  return <div className="callout callout-warn small row wrap gap audio-undescribed"><span className="grow">{t(n === 1 ? "audio.undescribedOne" : "audio.undescribed", { n })}</span><button className="btn" onClick={ask}>{t("audio.describe")}</button></div>;
 }
 
 type AudioStatus = { /** left out: only the note changes */ state?: ReviewState; pick?: string; note?: string; /** put after the open note */ addNote?: string; version?: string; files?: string[]; rev?: string; seen?: string[] };

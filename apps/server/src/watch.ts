@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { designDir } from "./design.ts";
+import { catalogFiles } from "./organize.ts";
 import type { Studio } from "./studio.ts";
 
 const MAX_OPEN = 8; // entities whose files are watched at once (least recently opened is dropped)
@@ -49,7 +50,11 @@ export function startWatch(studio: Studio): () => void {
   };
   for (const dir of studio.adapter.watchDirs?.() ?? []) watchDir(dir);
   // the first sound / map / UI part of a game creates its folder: watch it from then on, and announce what it already holds
+  // the catalog (categories, what each sound is for): one stat each, so it is seen when it is created or replaced by a rename too
+  const stamp = (rel: string) => { try { const s = fs.statSync(abs(rel)); return `${s.mtimeMs}:${s.size}`; } catch { return ""; } };
+  const catalogs = new Map(catalogFiles(studio.cfg).map((rel) => [rel, stamp(rel)]));
   const recheck = setInterval(() => {
+    for (const [rel, was] of catalogs) { const is = stamp(rel); if (is !== was) { catalogs.set(rel, is); studio.catalogChanged(); changed(rel, rel); } }
     for (const dir of [...dirWatchers.keys()]) if (!fs.existsSync(abs(dir))) { lost(dir); changed(dir, dir); }
     for (const dir of [...absent]) if (watchDir(dir)) changed(dir, dir);
   }, RECHECK_MS);

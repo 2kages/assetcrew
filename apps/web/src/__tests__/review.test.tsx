@@ -11,7 +11,7 @@ import { approveBody, ItemNote, redoBody, RedoLine, ReviewButtons } from "../com
 import { translate } from "../i18n";
 import { ProjectContext } from "../layout/project";
 import { Unavailable, UnknownProject } from "../layout/Shell";
-import { approveTake, chooseTake, Row, shownPick, takeShown } from "../pages/Audio";
+import { approveTake, chooseTake, Row, shownPick, takeShown, Undescribed, undescribed } from "../pages/Audio";
 import { canApprove, conceptName, conceptShown, slotShown } from "../pages/EntityDetail";
 import { approveUi, cardCandidate, UiCard } from "../pages/GameUi";
 import { addPluginFolder, InGameConfirm, PluginCard } from "../pages/Plugins";
@@ -221,6 +221,13 @@ describe("redo loop on the page", () => {
     const gem = ui({ pick: "blue", newer: "teal", stillApproved: "blue" }); expect(cardCandidate(gem)).toBe("teal"); for (const x of says("teal", "blue")) expect(card(gem)).toContain(x);
     const old = html(<ReviewButtons state="pending" shown="v01" isPick keep={{ id: "v01", onKeep: noop }} onApprove={noop} onUnapprove={noop} onRedo={noop} />); expect(old).toContain("Keep v01"); expect(old).not.toContain("Approve");
   });
+  it("audio: counts the sounds that do not say what they are for, and says nothing when all do", () => {
+    const list = [audio({ id: "a" }), audio({ id: "b", description: "A thump." }), audio({ id: "c", archived: true }), audio({ id: "d", takes: [] })];
+    expect(undescribed(list).map((a) => a.id)).toEqual(["a"]);
+    expect(html(<Undescribed n={0} />)).toBe(""); expect(html(<Undescribed n={1} />)).toContain(en("audio.undescribedOne"));
+    const h = html(<Undescribed n={3} />); expect(h).toContain(en("audio.undescribed", { n: "3" })); expect(h).toContain(en("audio.describe"));
+  });
+
   it("audio: another take of an approved sound goes back to review", () => {
     expect(chooseTake(audio({ state: "approved", pick: "v01:A" }), "v02:A")).toEqual({ state: "pending", pick: "v02:A" });
     expect(chooseTake(audio({ state: "redo", pick: "v01:A" }), "v02:A").state).toBe("redo");

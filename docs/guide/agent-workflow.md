@@ -263,7 +263,7 @@ Type these in Claude Code:
 
 `assetcrew mention resolve slot thornhound --slot walk --version v02` prints the same text the chat sends for a mention, without the picture: [What the agent receives](chat.md#what-the-agent-receives). Types are `entity`, `concept`, `slot`, `version`, `audio`, `map` and `ui`. Without `--version` you get the chosen version, here v01, not the newest.
 
-`lint` checks that every asset has a category and a feature, and that no two are the same item under different names. The agent runs it after a batch of new assets.
+`lint` checks that every asset has a category and a feature, that no two are the same item under different names, and that every sound has a description. The agent runs it after a batch of new assets.
 
 ```console
 $ assetcrew lint
@@ -271,9 +271,9 @@ ui: 8 items · 6 classified · 2 unclassified · 1 with merged candidates/states
 …
   unclassified: icon/wave, panel/portrait
 …
-Fix: accept the suggestions in the studio Inbox, or write category / feature into the catalog (docs/organize.md).
+Fix: accept the suggestions in the studio Inbox, or write category / feature (sounds: also description) into the catalog (docs/organize.md).
 ```
 
-The exit code is 3 when something is unclassified, looks like a duplicate or has a bad id, as here. That is not a crash. See [organize.md](../organize.md).
+The exit code is 3 when something is unclassified, looks like a duplicate, has a bad id or is a sound without a description. That is not a crash. See [organize.md](../organize.md).
 
 `assetcrew --help` lists the rest. `assetcrew tool ls` lists the tools of your plugins, and `assetcrew tool run` runs one: [exporting.md](exporting.md#tools-for-one-asset).

@@ -1,0 +1,11 @@
+{
+  "names": {
+    "en": "Arrow shot",
+    "vi": "Bắn tên"
+  },
+  "description": {
+    "en": "Fennick looses an arrow: a quick bowstring snap and a thin whoosh. It plays many times a minute, so it stays short and light.",
+    "vi": "Fennick bắn một mũi tên: tiếng dây cung bật nhanh rồi tiếng rít mảnh. Phát nhiều lần mỗi phút nên phải ngắn và nhẹ."
+  },
+  "entity": "fennick"
+}

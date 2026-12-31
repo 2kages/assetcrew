@@ -341,6 +341,9 @@ def check_studio(proj: studio.Project, aid: str, version: str, keys: list[str]):
         print(f"check FAILED: the studio lists {len(got)} of {len(keys)} takes for {aid} {version}; the path does not match the layout")
         sys.exit(3)
     print(f"check ok: studio lists {aid} {version} with {len(got)} takes")
+    if not item.get("description"):
+        print(f"TODO: {aid} has no description, so the reviewer cannot tell what it is for. Write names, description (when it plays, "
+              f"what it should sound like) and image or entity into {item.get('path')}/meta.json")
 
 
 def cmd_check(a):
