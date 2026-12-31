@@ -1,0 +1,13 @@
+{
+  "name": "@assetcrew/plugin-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Types and helpers for AssetCrew plugins. Resolved by the studio's plugin loader; see docs/plugins.md.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./web": "./src/web.ts",
+    "./testing": "./src/testing.ts"
+  }
+}

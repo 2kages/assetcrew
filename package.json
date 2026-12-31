@@ -1,0 +1,23 @@
+{
+  "name": "assetcrew",
+  "private": true,
+  "version": "0.1.0",
+  "description": "One place to review, approve and regenerate every asset of your games, with an AI agent chat.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "postinstall": "pnpm -C apps/server install && pnpm -C apps/web install",
+    "start": "node scripts/start.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build:demo": "node scripts/build-demo.mjs",
+    "build:npm": "node scripts/build-package.mjs",
+    "test": "pnpm -C apps/server test && pnpm -C apps/web test",
+    "typecheck": "pnpm -C apps/server typecheck && pnpm -C apps/web exec tsc --noEmit",
+    "link-cli": "node scripts/link.mjs cli",
+    "install-skill": "node scripts/link.mjs skill"
+  },
+  "packageManager": "pnpm@8.15.9"
+}

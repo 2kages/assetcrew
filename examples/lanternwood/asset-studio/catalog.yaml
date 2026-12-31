@@ -1,0 +1,29 @@
+# Organisation of Lanternwood's assets (docs/organize.md): category → feature → item, states and candidates, tags.
+# Written by the agents that generate the assets; the studio reads it and never writes it (changes made in the
+# studio live in its overlay). A few items are left out on purpose: the studio's Inbox suggests a place for them.
+ui:
+  button/primary: { category: component, feature: common, tags: [style:wood-amber] }
+  button/primary-pressed: { item: button/primary, state: pressed }
+  button/primary-disabled: { item: button/primary, state: disabled }
+  button/round: { category: component, feature: hud, tags: [style:wood-brass] }
+  panel/frame: { category: component, feature: common, tags: [style:wood-moss] }
+  icon/ember: { category: icon, feature: hud, tags: [currency] }
+  icon/lantern-heart: { category: icon, feature: hud }
+entities:
+  bramble: { feature: hero-roster, tags: [role:tank] }
+  wren: { feature: hero-roster, tags: [role:caster] }
+  fennick: { feature: hero-roster, tags: [role:ranged] }
+  gloamling: { feature: waves, tags: [tier:1] }
+  thornhound: { feature: waves, tags: [tier:2] }
+  hollow-stag: { feature: boss-fight, tags: [tier:boss] }
+  lantern-shrine: { feature: base }
+  bell-totem: { feature: build-ring, tags: [role:support] }
+  firefly-hive: { feature: build-ring, tags: [role:ranged] }
+audio:
+  arrow-shot: { feature: combat }
+  hit-impact: { feature: combat }
+  firefly-swarm: { feature: combat }
+  lantern-ignite: { feature: base }
+  stag-stomp: { feature: boss-fight }
+  lanternwood-theme: { feature: menus }
+  bramble-rally: { feature: combat }

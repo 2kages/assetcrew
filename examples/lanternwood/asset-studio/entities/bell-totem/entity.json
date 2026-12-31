@@ -1,0 +1,11 @@
+{
+ "kind": "tower",
+ "names": {
+  "en": "Wind-Bell Totem",
+  "vi": "Cột Chuông gió"
+ },
+ "group": "Towers",
+ "fields": {
+  "role": "Support tower: bell chimes slow nearby creatures"
+ }
+}

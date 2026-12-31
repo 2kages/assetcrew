@@ -1,0 +1,223 @@
+{
+ "v": 1,
+ "added": {},
+ "archived": [],
+ "entities": {
+  "bramble": {
+   "concept": {
+    "pick": {
+     "round": 2,
+     "key": "A",
+     "roundId": "r2"
+    },
+    "state": "approved"
+   },
+   "slots": {
+    "idle": {
+     "pick": "v01",
+     "state": "approved"
+    },
+    "attack": {
+     "pick": "v02",
+     "state": "approved"
+    }
+   }
+  },
+  "wren": {
+   "concept": {
+    "pick": {
+     "round": 2,
+     "key": "B",
+     "roundId": "r2"
+    },
+    "state": "approved"
+   },
+   "slots": {
+    "idle": {
+     "pick": "v02",
+     "state": "approved"
+    },
+    "attack": {
+     "pick": "v01",
+     "state": "redo",
+     "redoOn": "v01",
+     "note": "The lantern flare is cut off in a straight line at the right edge (frames 7 to 17). Leave more room on the right, or keep the flare inside the frame."
+    }
+   }
+  },
+  "fennick": {
+   "concept": {
+    "pick": {
+     "round": 1,
+     "key": "B",
+     "roundId": "r1"
+    },
+    "state": "approved"
+   },
+   "slots": {
+    "idle": {
+     "pick": "v01",
+     "state": "approved"
+    },
+    "attack": {
+     "pick": "v01",
+     "state": "approved"
+    }
+   }
+  },
+  "gloamling": {
+   "concept": {
+    "pick": {
+     "round": 1,
+     "key": "A",
+     "roundId": "r1"
+    },
+    "state": "approved"
+   },
+   "slots": {
+    "walk": {
+     "pick": "v01",
+     "state": "approved"
+    },
+    "death": {
+     "state": "redo",
+     "redoOn": "v01",
+     "note": "Dissolve looks like holes punched in the sprite. Want smoke that rises and thins, eyes last."
+    }
+   }
+  },
+  "thornhound": {
+   "concept": {
+    "pick": {
+     "round": 1,
+     "key": "C",
+     "roundId": "r1"
+    },
+    "state": "pending"
+   },
+   "slots": {
+    "walk": {
+     "pick": "v01",
+     "state": "redo",
+     "redoOn": "v01",
+     "note": "Feet slide on the walk loop. Paws must plant and stay put while the body moves."
+    }
+   }
+  },
+  "hollow-stag": {
+   "concept": {
+    "pick": {
+     "round": 2,
+     "key": "A",
+     "roundId": "r2"
+    },
+    "state": "approved"
+   },
+   "slots": {
+    "idle": {
+     "pick": "v01",
+     "state": "approved"
+    }
+   }
+  },
+  "lantern-shrine": {
+   "concept": {
+    "pick": {
+     "round": 1,
+     "key": "A",
+     "roundId": "r1"
+    },
+    "state": "approved"
+   }
+  },
+  "firefly-hive": {
+   "concept": {
+    "pick": {
+     "round": 1,
+     "key": "A",
+     "roundId": "r1"
+    },
+    "state": "pending"
+   },
+   "slots": {
+    "idle": {
+     "pick": "v01",
+     "state": "approved"
+    }
+   }
+  }
+ },
+ "audio": {
+  "added": {},
+  "archived": [],
+  "items": {
+   "arrow-shot": {
+    "state": "approved",
+    "pick": "v02:A"
+   },
+   "lantern-ignite": {
+    "state": "approved",
+    "pick": "v03:A"
+   },
+   "hit-impact": {
+    "state": "approved",
+    "pick": "v02:A"
+   },
+   "ui-click": {
+    "state": "approved",
+    "pick": "v01:A"
+   },
+   "lanternwood-theme": {
+    "state": "pending",
+    "pick": "v01:B"
+   },
+   "gloam-death": {
+    "state": "redo",
+    "redoOn": "v01:B",
+    "pick": null,
+    "note": "Too synthetic, reads as a filter sweep. Try a foley take like the v02 hits."
+   },
+   "gloam-battle": {
+    "state": "pending",
+    "pick": null,
+    "note": "v01 was redo (General-MIDI strings and toy percussion, sounds like a Flash game). v02 is the new take with real instruments, waiting for review."
+   }
+  }
+ },
+ "ui": {
+  "button/primary": {
+   "state": "pending",
+   "note": "Pressed and disabled are states of this button now: review the three together."
+  },
+  "panel/frame": {
+   "state": "approved"
+  },
+  "icon/ember": {
+   "state": "approved"
+  },
+  "icon/lantern-heart": {
+   "state": "approved"
+  },
+  "icon/moonstone": {
+   "state": "redo",
+   "redoOn": "cool-blue",
+   "redoSeen": ["original", "cool-blue", "teal"],
+   "note": "Reads as an egg at 48 px. Needs facets and a cooler blue."
+  }
+ },
+ "design": {
+  "style": {
+   "state": "approved"
+  },
+  "tokens": {
+   "state": "approved"
+  },
+  "principles": {
+   "state": "approved"
+  },
+  "layout": {
+   "state": "redo",
+   "note": "Add the safe area for the bottom hero bar on tablets (4:3)."
+  }
+ }
+}

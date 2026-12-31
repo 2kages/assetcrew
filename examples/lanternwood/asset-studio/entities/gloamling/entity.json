@@ -1,0 +1,12 @@
+{
+ "kind": "enemy",
+ "names": {
+  "en": "Gloamling",
+  "vi": "Bóng Nhóc"
+ },
+ "group": "The Gloam",
+ "fields": {
+  "role": "Swarm runner",
+  "tier": "1"
+ }
+}

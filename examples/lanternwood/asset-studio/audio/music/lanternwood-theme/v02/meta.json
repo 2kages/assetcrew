@@ -1,0 +1,89 @@
+{
+ "model": "Lyria 3 Clip (google:lyria@3-clip) on Runware",
+ "cost": 0.08,
+ "prompt": "Gentle storybook fantasy theme for an enchanted forest at night, lit by warm lanterns. A solo wooden flute and a warm fiddle share a tender, memorable folk melody over fingerpicked harp and nylon-string guitar, soft cello and string pad, faint celesta sparkles, a quiet frame-drum heartbeat. Wistful, safe and magical; intimate acoustic recording, no synths. F major, 80 BPM. Instrumental only, no vocals. Constant arrangement from the first bar to the last: no intro, no ending, no fade-out, so it loops seamlessly as video game background music.",
+ "note": "Best two of 4 generated takes (2 Lyria 3 Clip, 2 ACE-Step) by blind listens: A 9/10 twice, B 7-8/10, seams clean. Crossfaded loops, -16 LUFS.",
+ "time": "2026-12-10T16:06:08",
+ "kind": "music",
+ "provider": "runware",
+ "settings": {
+  "bpm": 80.0,
+  "key": "F major",
+  "lufs": -16.0,
+  "loop": true
+ },
+ "takes": {
+  "A": {
+   "sourceSeconds": 30.77,
+   "loop": {
+    "start": 0.84,
+    "length": 24.0,
+    "score": 0.434,
+    "source": 30.77,
+    "bpm": 80.0,
+    "bars": 8.0,
+    "crossfade": 1.5
+   },
+   "seconds": 24.01,
+   "lufs": -16.0,
+   "truePeak": -4.3,
+   "bytes": 341716,
+   "seam": {
+    "ok": true,
+    "jump": 0.06,
+    "levelStepDb": 1.61,
+    "typicalStepDb": 4.46
+   },
+   "cost": 0.04,
+   "model": "Lyria 3 Clip (google:lyria@3-clip) on Runware",
+   "prompt": "Gentle storybook fantasy theme for an enchanted forest at night, lit by warm lanterns. A solo wooden flute and a warm fiddle share a tender, memorable folk melody over fingerpicked harp and nylon-string guitar, soft cello and string pad, faint celesta sparkles, a quiet frame-drum heartbeat. Wistful, safe and magical; intimate acoustic recording, no synths. F major, 80 BPM. Instrumental only, no vocals. Constant arrangement from the first bar to the last: no intro, no ending, no fade-out, so it loops seamlessly as video game background music.",
+   "checks": [
+    {
+     "id": "loudness",
+     "level": "info",
+     "text": {
+      "en": "Loudness -16.0 LUFS, peak -4.3 dBTP.",
+      "vi": "Độ to -16.0 LUFS, đỉnh -4.3 dBTP."
+     },
+     "by": "game-audio"
+    }
+   ]
+  },
+  "B": {
+   "sourceSeconds": 30.77,
+   "loop": {
+    "start": 2.94,
+    "length": 24.0,
+    "score": 0.937,
+    "source": 30.77,
+    "bpm": 80.0,
+    "bars": 8.0,
+    "crossfade": 1.5
+   },
+   "seconds": 24.01,
+   "lufs": -16.0,
+   "truePeak": -3.9,
+   "bytes": 350050,
+   "seam": {
+    "ok": true,
+    "jump": 0.11,
+    "levelStepDb": 0.32,
+    "typicalStepDb": 4.96
+   },
+   "cost": 0.04,
+   "model": "Lyria 3 Clip (google:lyria@3-clip) on Runware",
+   "prompt": "Gentle storybook fantasy theme for an enchanted forest at night, lit by warm lanterns. A solo wooden flute and a warm fiddle share a tender, memorable folk melody over fingerpicked harp and nylon-string guitar, soft cello and string pad, faint celesta sparkles, a quiet frame-drum heartbeat. Wistful, safe and magical; intimate acoustic recording, no synths. F major, 80 BPM. Instrumental only, no vocals. Constant arrangement from the first bar to the last: no intro, no ending, no fade-out, so it loops seamlessly as video game background music.",
+   "checks": [
+    {
+     "id": "loudness",
+     "level": "info",
+     "text": {
+      "en": "Loudness -16.0 LUFS, peak -3.9 dBTP.",
+      "vi": "Độ to -16.0 LUFS, đỉnh -3.9 dBTP."
+     },
+     "by": "game-audio"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "image-tools",
+  "name": { "en": "Image tools", "vi": "Công cụ ảnh" },
+  "version": "0.1.0",
+  "description": "Convert to WebP, shrink PNGs with pngquant, resize and trim images or whole animations.",
+  "license": "MIT",
+  "studio": ">=0.1.0",
+  "server": "index.server.ts"
+}

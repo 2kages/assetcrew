@@ -1,0 +1,9 @@
+{
+ "model": "Seedream 4.0 (bytedance:5@0) on Runware",
+ "cost": 0.03,
+ "prompt": "Game level background: a full-bleed top-down three-quarter view of the whole scene, readable paths and build spots, no UI, no characters. Hand-painted 2D fantasy game level background, cozy-dark storybook mood, soft gouache brushwork, deep pine teal, night indigo and moss green with warm amber lantern light. High-angle view of a forest glade: one winding dirt path enters at the right edge, crosses an arched mossy stone bridge over a dark stream in the middle, and ends at a small stone lantern shrine between the roots of a giant tree on the left. The path is continuous over the bridge. Eight empty round grass clearings ringed with small stones lie beside the path. Hanging lanterns, ferns, mushrooms, fireflies. Deserted scene, clean image.",
+ "time": "2026-12-31T10:47:33",
+ "provider": "runware",
+ "size": "1600x900",
+ "refs": []
+}

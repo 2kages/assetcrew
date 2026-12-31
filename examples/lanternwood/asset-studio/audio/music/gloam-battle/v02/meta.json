@@ -1,0 +1,54 @@
+{
+ "model": "ACE-Step v1.5 XL SFT (runware:ace-step@v1.5-xl-sft) on Runware",
+ "cost": 0.0111,
+ "prompt": "Driving dark-folk fantasy battle music for a storybook forest fighting off creatures of living shadow. Full intensity from the first second: pounding low frame drums and deep toms on every beat, an urgent staccato cello and double-bass ostinato, a fierce fiddle and wooden flute melody on top, dark harp plucks, low horn swells. Tense, brave and determined; never cheerful, not rock, no electric guitar, no drum kit, no synths; real acoustic instruments, cinematic game soundtrack mix. D minor, 132 BPM. Instrumental only, no vocals. Constant arrangement from the first bar to the last: no intro, no ending, no fade-out, so it loops seamlessly as video game background music.",
+ "note": "Best of 11 generated takes (8 ACE-Step, 2 Lyria 3 Clip, 1 MiniMax Music 2.6) by blind listens: 8/10 twice, seam clean (v01 scored 2-3/10). Loop cut from the driving part, crossfaded seam, -16 LUFS.",
+ "time": "2026-12-10T16:06:03",
+ "kind": "music",
+ "provider": "runware",
+ "settings": {
+  "bpm": 132.0,
+  "key": "D minor",
+  "lufs": -16.0,
+  "loop": true
+ },
+ "takes": {
+  "A": {
+   "sourceSeconds": 80.0,
+   "loop": {
+    "start": 14.0,
+    "length": 27.293,
+    "score": 0.469,
+    "source": 80.0,
+    "bpm": 132.0,
+    "bars": 15.01,
+    "crossfade": 1.5
+   },
+   "seconds": 27.3,
+   "lufs": -16.0,
+   "truePeak": -4.5,
+   "bytes": 331980,
+   "seam": {
+    "ok": true,
+    "jump": 0.56,
+    "levelStepDb": 1.79,
+    "typicalStepDb": 5.11
+   },
+   "cost": 0.0111,
+   "seed": 1611965339,
+   "model": "ACE-Step v1.5 XL SFT (runware:ace-step@v1.5-xl-sft) on Runware",
+   "prompt": "Driving dark-folk fantasy battle music for a storybook forest fighting off creatures of living shadow. Full intensity from the first second: pounding low frame drums and deep toms on every beat, an urgent staccato cello and double-bass ostinato, a fierce fiddle and wooden flute melody on top, dark harp plucks, low horn swells. Tense, brave and determined; never cheerful, not rock, no electric guitar, no drum kit, no synths; real acoustic instruments, cinematic game soundtrack mix. D minor, 132 BPM. Instrumental only, no vocals. Constant arrangement from the first bar to the last: no intro, no ending, no fade-out, so it loops seamlessly as video game background music.",
+   "checks": [
+    {
+     "id": "loudness",
+     "level": "info",
+     "text": {
+      "en": "Loudness -16.0 LUFS, peak -4.5 dBTP.",
+      "vi": "Độ to -16.0 LUFS, đỉnh -4.5 dBTP."
+     },
+     "by": "game-audio"
+    }
+   ]
+  }
+ }
+}

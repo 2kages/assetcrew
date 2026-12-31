@@ -1,0 +1,10 @@
+{
+  "id": "spritesheet",
+  "name": { "en": "Sprite sheets", "vi": "Sprite sheet" },
+  "version": "0.1.0",
+  "description": "Pack animation frames into an atlas + data for Phaser 3, PixiJS, Godot 4, Unity or a plain grid; export every approved animation into a game folder.",
+  "license": "MIT",
+  "studio": ">=0.1.0",
+  "server": "index.server.ts",
+  "skills": ["skills/sprite-sheet"]
+}

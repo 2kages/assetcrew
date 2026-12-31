@@ -1,0 +1,23 @@
+{
+ "fps": 12,
+ "model": "Omni 1.2 Flash (Google Flow, included in a Google AI subscription, no per-call cost) + chroma key and frame cut (code)",
+ "cost": 0,
+ "note": "Trot in place, cut 0.92-2.92 s. Green-screen clip.",
+ "time": "2026-12-10T11:58:00",
+ "anchor": [
+  0.469,
+  0.935
+ ],
+ "prompt": "A shadow wolf with violet thorns and two smoky tails stands on a flat solid pure green background, side view facing left. It trots in place as if on a treadmill, legs moving in a clear four-beat walk cycle, head low and menacing, tails flowing; the body stays in the same spot in the frame and ends in exactly the starting pose. Locked-off static camera: no zoom, no pan, no cut. Keep the design, colors and proportions exactly as in the image in every frame. Everything stays solid and sharp: no motion blur, no trails. The background stays flat pure green the whole time: no floor, no shadows, no particles outside the character, no effects, no text.",
+ "checks": [
+  {
+   "id": "drift",
+   "level": "info",
+   "text": {
+    "en": "The foot point moves 55.7 px sideways and 9.5 px up or down.",
+    "vi": "Điểm chân di chuyển 55.7 px ngang và 9.5 px dọc."
+   },
+   "by": "sprite-animation"
+  }
+ ]
+}

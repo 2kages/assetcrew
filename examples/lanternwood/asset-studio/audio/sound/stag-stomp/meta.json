@@ -1,0 +1,11 @@
+{
+  "names": {
+    "en": "Stag stomp",
+    "vi": "Hươu dậm chân"
+  },
+  "description": {
+    "en": "The Hollow Stag rears and slams both forehooves down before its charge: a deep, heavy thud with a short rumble of the ground, no metal.",
+    "vi": "Hươu Rỗng chồm lên rồi dậm hai chân trước xuống trước khi lao tới: tiếng thình trầm, nặng, đất rung ngắn, không có tiếng kim loại."
+  },
+  "entity": "hollow-stag"
+}

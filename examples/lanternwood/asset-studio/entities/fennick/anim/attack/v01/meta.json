@@ -1,0 +1,44 @@
+{
+ "fps": 12,
+ "model": "Omni 1.2 Flash (Google Flow, included in a Google AI subscription, no per-call cost) + chroma key and frame cut (code)",
+ "cost": 0,
+ "note": "Cut 3.33-6.33 s from the same clip as idle v01: draw, release, recover.",
+ "time": "2026-12-10T11:41:00",
+ "anchor": [
+  0.388,
+  0.987
+ ],
+ "prompt": "A fox archer stands on a flat solid pure magenta background. Locked-off static camera: no zoom, no pan, no cut. For the first three seconds he stands at ease and breathes calmly, his bushy tail sways slowly and the small lantern on the tip of his bow swings gently. Then he raises the bow, draws an arrow from his quiver, pulls the string back to his cheek and releases; the arrow flies out of the frame to the right. He lowers the bow and returns to exactly the starting pose, holding still for the last second. Keep his face, leaf cloak, bow and lantern exactly as in the image in every frame. The bow and arrow stay solid and sharp, no motion blur, no trails. The background stays flat pure magenta the whole time: no floor, no shadows, no particles, no effects, no text.",
+ "checks": [
+  {
+   "id": "edge-right",
+   "level": "look",
+   "text": {
+    "en": "Touches the right edge in frames 10-15, 24-25, 35-36: is something cut off?",
+    "vi": "Chạm cạnh phải ở khung 10-15, 24-25, 35-36: có gì bị cắt không?"
+   },
+   "frames": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    24,
+    25,
+    35,
+    36
+   ],
+   "by": "sprite-animation"
+  },
+  {
+   "id": "specks",
+   "level": "look",
+   "text": {
+    "en": "About 1.2 loose specks per frame: dirt, or sparks that belong there?",
+    "vi": "Khoảng 1.2 đốm rời mỗi khung: bụi bẩn hay tia lửa cố ý?"
+   },
+   "by": "sprite-animation"
+  }
+ ]
+}

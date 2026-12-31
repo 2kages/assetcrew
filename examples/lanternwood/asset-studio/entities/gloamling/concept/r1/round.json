@@ -1,0 +1,7 @@
+{
+ "prompt": "Lanternwood art style: hand-painted 2D fantasy game art with a cozy-dark storybook mood; soft gouache and watercolor brushwork with crisp, readable silhouettes and clean edges; palette of deep pine teal, night indigo and moss green, with warm amber lantern light as the single key accent; glowing rim light from lanterns and fireflies; subtle paper texture. Creatures of the Gloam are living shadow: ink-black bodies with violet edges and pale glowing eyes. No text, no letters, no logo, no watermark, no signature. Character concept art for a 2D lane-defense game: one full-body figure, three-quarter front view, centered with space around it, standing on a plain softly lit dark slate-teal backdrop with a faint ground shadow, no scenery. Gloamling: a small hopping creature of living shadow, a round blob of ink-black smoke with two pale glowing eyes and wispy edges that trail like smoke, mischievous rather than scary, a basic enemy of the Gloam. (+ one variant line per option, see note)",
+ "model": "gemini-nano-banana-2.1 (Google AI Studio, included in a Google AI subscription, no per-call cost)",
+ "cost": 0,
+ "note": "Round 1: three directions. A: Variant A: two tiny curved horns and stubby little legs. B: Variant B: a long ghostly tail and a wide grin of pale light. C: Variant C: bat-like ear flaps and three eyes, slightly larger and spikier.",
+ "time": "2026-12-10T11:30:00"
+}

@@ -1,0 +1,12 @@
+{
+ "kind": "hero",
+ "names": {
+  "en": "Fennick, the Fox Archer",
+  "vi": "Fennick, Cung thủ Cáo"
+ },
+ "group": "Wardens",
+ "fields": {
+  "role": "Ranged: fast arrows, firefly marks",
+  "range": "Long"
+ }
+}

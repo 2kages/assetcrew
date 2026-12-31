@@ -1,0 +1,6 @@
+{
+  "name": "@assetcrew/cli",
+  "private": true,
+  "type": "module",
+  "bin": { "assetcrew": "bin/assetcrew" }
+}

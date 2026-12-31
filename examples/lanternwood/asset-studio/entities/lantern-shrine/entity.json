@@ -1,0 +1,11 @@
+{
+ "kind": "tower",
+ "names": {
+  "en": "Lantern Shrine",
+  "vi": "Miếu Đèn lồng"
+ },
+ "group": "Shrines",
+ "fields": {
+  "role": "The base the player defends; one life per flame"
+ }
+}

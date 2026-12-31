@@ -1,0 +1,7 @@
+{
+ "prompt": "Lanternwood art style: hand-painted 2D fantasy game art with a cozy-dark storybook mood; soft gouache and watercolor brushwork with crisp, readable silhouettes and clean edges; palette of deep pine teal, night indigo and moss green, with warm amber lantern light as the single key accent; glowing rim light from lanterns and fireflies; subtle paper texture. Creatures of the Gloam are living shadow: ink-black bodies with violet edges and pale glowing eyes. No text, no letters, no logo, no watermark, no signature. Character concept art for a 2D lane-defense game: one full-body figure, three-quarter front view, centered with space around it, standing on a plain softly lit dark slate-teal backdrop with a faint ground shadow, no scenery. Fennick, the Fox Archer: an anthropomorphic red fox ranger standing upright, in a hooded cloak made of layered autumn leaves, holding a pale birch longbow; quiver of arrows whose tips glow like fireflies; alert, clever expression, bushy tail. (+ one variant line per option, see note)",
+ "model": "gemini-nano-banana-2.1 (Google AI Studio, included in a Google AI subscription, no per-call cost)",
+ "cost": 0,
+ "note": "Round 1: three directions. A: Variant A: hood up, a scarf of moss, leather bracers, slim build. B: Variant B: hood down showing large ears, a lantern hanging from the bow tip, a short cape, one arrow nocked. C: Variant C: older fox with a grey muzzle and an eyepatch of bark, heavy recurve bow, cloak of dark pine needles.",
+ "time": "2026-12-10T11:30:00"
+}

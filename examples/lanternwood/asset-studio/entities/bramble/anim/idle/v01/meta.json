@@ -1,0 +1,13 @@
+{
+ "fps": 12,
+ "model": "Omni 1.2 Flash (Google Flow, included in a Google AI subscription, no per-call cost) + chroma key and frame cut (code)",
+ "cost": 0,
+ "note": "Cut 0.25-2.65 s of an 8 s clip (idle, then an overhead chop); 3-frame crossfade closes the loop. Sprite base: Nano Banana 2.1 from concept r2/A.",
+ "time": "2026-12-10T11:52:00",
+ "anchor": [
+  0.311,
+  0.984
+ ],
+ "prompt": "A stout moss-covered knight stands on a flat solid pure magenta background, side view facing right. For the first three seconds he stands at ease, breathing slowly; the moss cape and the small belt lantern sway gently. Then he steps forward with his left foot, raises his short sword high and brings it down in one strong overhead chop to the right, shield held firm; he steps back to exactly the starting pose and holds still for the last second. Locked-off static camera: no zoom, no pan, no cut. Keep the design, colors and proportions exactly as in the image in every frame. Everything stays solid and sharp: no motion blur, no trails. The background stays flat pure magenta the whole time: no floor, no shadows, no particles outside the character, no effects, no text.",
+ "checks": []
+}

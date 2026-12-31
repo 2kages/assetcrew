@@ -1,0 +1,76 @@
+# Lanternwood: the demo game that ships with AssetCrew (an original small game made for this repo).
+# Standard layout: every asset sits under ./asset-studio (docs/import.md), read in place. Review state starts from
+# overlay.seed.json and is then kept in the studio overlay (.data/lanternwood/), never in these files.
+id: lanternwood
+names: { en: Lanternwood, vi: Lanternwood }
+adapter: native
+root: .
+readOnly: true
+kinds:
+  - id: hero
+    names: { en: Heroes, vi: Anh hùng }
+    icon: "🏮"
+    representation: frames
+    stages: [concept, animation]
+    cardFields: [role, range]
+    animSlots:
+      - { id: idle, names: { en: Idle, vi: Đứng yên }, loop: true, required: true }
+      - { id: attack, names: { en: Attack, vi: Tấn công }, required: true }
+  - id: enemy
+    names: { en: Gloam creatures, vi: Sinh vật Bóng Tối }
+    icon: "🌑"
+    representation: frames
+    stages: [concept, animation]
+    cardFields: [role, tier]
+    animSlots:
+      - { id: walk, names: { en: Walk, vi: Đi }, loop: true, required: true }
+      - { id: death, names: { en: Death, vi: Tan biến }, required: true }
+  - id: tower
+    names: { en: Towers & shrines, vi: Tháp và miếu }
+    icon: "🛖"
+    representation: frames
+    stages: [concept, model, animation]
+    cardFields: [role]
+    animSlots:
+      - { id: idle, names: { en: Idle, vi: Đứng yên }, loop: true, required: true }
+      - { id: attack, names: { en: Attack, vi: Tấn công } }
+  - id: map
+    names: { en: Maps, vi: Bản đồ }
+    page: maps
+    icon: "🗺️"
+    representation: image
+    stages: [concept]
+    cardFields: []
+    animSlots: []
+  - id: ui
+    names: { en: Game UI, vi: UI game }
+    page: ui
+    icon: "🎛️"
+    representation: image
+    stages: [concept]
+    cardFields: []
+    animSlots: []
+  - id: sound
+    names: { en: Sound effects, vi: Hiệu ứng âm thanh }
+    page: audio
+    icon: "🔊"
+    representation: audio
+    stages: [audio]
+    cardFields: []
+    animSlots: []
+  - id: music
+    names: { en: Music, vi: Nhạc }
+    page: audio
+    icon: "🎵"
+    representation: audio
+    stages: [audio]
+    cardFields: []
+    animSlots: []
+  - id: voice
+    names: { en: Voice, vi: Lồng tiếng }
+    page: audio
+    icon: "🗣️"
+    representation: audio
+    stages: [audio]
+    cardFields: []
+    animSlots: []

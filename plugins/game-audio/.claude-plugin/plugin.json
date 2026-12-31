@@ -1,0 +1,12 @@
+{
+  "name": "game-audio",
+  "description": "Sound effect takes, seamless music loops and voice lines as new versions. Needs Python 3.9+, ffmpeg and a Runware key.",
+  "author": {
+    "name": "AssetCrew contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "gamedev",
+    "game-assets"
+  ]
+}

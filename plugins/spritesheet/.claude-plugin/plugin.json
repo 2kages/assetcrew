@@ -1,0 +1,12 @@
+{
+  "name": "spritesheet",
+  "description": "Pack animation frames into an atlas for Phaser, PixiJS, Godot or Unity, and export every approved animation into a game. Needs Node 22.18+ and sharp.",
+  "author": {
+    "name": "AssetCrew contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "gamedev",
+    "game-assets"
+  ]
+}

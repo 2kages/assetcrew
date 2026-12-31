@@ -1,0 +1,34 @@
+name: Show your game
+description: Show a game whose assets you review with AssetCrew
+title: "[game] "
+labels: [showcase]
+body:
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: Name, and a link if it has one
+    validations: { required: true }
+  - type: textarea
+    id: show
+    attributes:
+      label: Show it
+      description: Drop in screenshots or a clip. A before and after of an asset you sent back is good to see.
+    validations: { required: true }
+  - type: textarea
+    id: how
+    attributes:
+      label: How do you use AssetCrew?
+      description: Engine, which agents and models, how many assets, and the prompt if you want to share it.
+  - type: textarea
+    id: missing
+    attributes:
+      label: What got in your way?
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Sharing
+      options:
+        - label: I may share these images publicly
+          required: true
+        - label: The maintainers may show them in the README or in posts, with credit

@@ -1,0 +1,8 @@
+{
+  "names": { "en": "UI click", "vi": "Bấm nút" },
+  "description": {
+    "en": "Any press of a wooden menu button: a short soft wood tap, quiet enough to hear dozens of times a run.",
+    "vi": "Mỗi lần bấm nút gỗ trong menu: tiếng gõ gỗ ngắn, mềm, đủ nhỏ để nghe hàng chục lần mỗi lượt chơi."
+  },
+  "image": "asset-studio/ui/button/primary.png"
+}

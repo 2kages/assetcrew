@@ -1,0 +1,13 @@
+{
+ "fps": 12,
+ "model": "Omni 1.2 Flash (Google Flow, included in a Google AI subscription, no per-call cost) + chroma key and frame cut (code)",
+ "cost": 0,
+ "note": "Windows flicker; cut 0-2.5 s. Loose background sparkles dropped in code.",
+ "time": "2026-12-10T12:00:00",
+ "anchor": [
+  0.396,
+  0.984
+ ],
+ "prompt": "A hollow tree-stump defense tower with glowing round windows stands on a flat solid pure magenta background. For the first four seconds its windows flicker softly and a few fireflies drift around it close to the bark. Then the windows flare bright and a tight stream of glowing fireflies bursts out of the top and flies out of the frame to the right; the windows calm down and it ends exactly as in the starting image. Locked-off static camera: no zoom, no pan, no cut. Keep the design, colors and proportions exactly as in the image in every frame. Everything stays solid and sharp: no motion blur, no trails. The background stays flat pure magenta the whole time: no floor, no shadows, no particles outside the character, no effects, no text.",
+ "checks": []
+}

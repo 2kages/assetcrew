@@ -1,0 +1,44 @@
+{
+  "name": "assetcrew",
+  "description": "Agent skills for making, reviewing and importing game assets with AssetCrew.",
+  "owner": {
+    "name": "AssetCrew contributors"
+  },
+  "plugins": [
+    {
+      "name": "assetcrew",
+      "source": "./skills/assetcrew",
+      "description": "Keep a game's assets in sync with AssetCrew: where each generated file goes, the check that it shows up, and the import of approved assets.",
+      "author": {
+        "name": "AssetCrew contributors"
+      },
+      "license": "MIT",
+      "category": "game-development"
+    },
+    {
+      "name": "concept-art",
+      "source": "./plugins/concept-art",
+      "category": "game-development"
+    },
+    {
+      "name": "concept-match",
+      "source": "./plugins/concept-match",
+      "category": "game-development"
+    },
+    {
+      "name": "game-audio",
+      "source": "./plugins/game-audio",
+      "category": "game-development"
+    },
+    {
+      "name": "sprite-animation",
+      "source": "./plugins/sprite-animation",
+      "category": "game-development"
+    },
+    {
+      "name": "spritesheet",
+      "source": "./plugins/spritesheet",
+      "category": "game-development"
+    }
+  ]
+}

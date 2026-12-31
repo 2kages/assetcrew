@@ -1,0 +1,36 @@
+{
+ "fps": 12,
+ "model": "code (Python/NumPy, no AI model)",
+ "cost": 0,
+ "note": "Fallback, code-made: squash, then a noise dissolve that rises as smoke; pale eyes go out last. Made from the walk sprite base, no video.",
+ "time": "2026-12-10T11:58:00",
+ "checks": [
+  {
+   "id": "specks",
+   "level": "look",
+   "text": {
+    "en": "About 1.6 loose specks per frame: dirt, or sparks that belong there?",
+    "vi": "Khoảng 1.6 đốm rời mỗi khung: bụi bẩn hay tia lửa cố ý?"
+   },
+   "by": "sprite-animation"
+  },
+  {
+   "id": "scale",
+   "level": "info",
+   "text": {
+    "en": "1.98 times as tall as walk/v01: does the size jump when the game switches?",
+    "vi": "Cao gấp 1.98 lần walk/v01: đổi hoạt ảnh trong game có bị nhảy cỡ không?"
+   },
+   "by": "sprite-animation"
+  },
+  {
+   "id": "drift",
+   "level": "info",
+   "text": {
+    "en": "The foot point moves 97.6 px sideways and 158.0 px up or down.",
+    "vi": "Điểm chân di chuyển 97.6 px ngang và 158.0 px dọc."
+   },
+   "by": "sprite-animation"
+  }
+ ]
+}

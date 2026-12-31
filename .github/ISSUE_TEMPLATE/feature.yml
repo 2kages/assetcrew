@@ -1,0 +1,32 @@
+name: Feature
+description: Something AssetCrew should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task in your game and where it gets slow or stuck today.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: A rough idea is enough. A sketch or screenshot is welcome.
+    validations: { required: true }
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you work around it now?
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Could a plugin do it?
+      description: Plugins can add tools, skills, adapters and API routes. See docs/plugins.md.
+      options: ["Yes", "No", "I do not know"]
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Help
+      options:
+        - label: I would like to work on this

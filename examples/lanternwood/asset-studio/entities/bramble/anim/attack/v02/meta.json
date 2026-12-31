@@ -1,0 +1,56 @@
+{
+ "fps": 12,
+ "model": "Omni 1.2 Flash (Google Flow, included in a Google AI subscription, no per-call cost) + chroma key and frame cut (code)",
+ "cost": 0,
+ "note": "Second take: shield bash then a thrust, cut 0.75-3.75 s of a new clip.",
+ "time": "2026-12-10T12:05:00",
+ "anchor": [
+  0.352,
+  0.984
+ ],
+ "prompt": "A stout moss-covered knight stands on a flat solid pure magenta background, side view facing right. He raises his round shield, takes one heavy step forward and slams the shield forward in a shield bash, then follows with a quick straight thrust of his short sword to the right; he steps back to exactly the starting pose and holds still for the last two seconds. Locked-off static camera: no zoom, no pan, no cut. Keep the design, colors and proportions exactly as in the image in every frame. Everything stays solid and sharp: no motion blur, no trails. The background stays flat pure magenta the whole time: no floor, no shadows, no particles outside the character, no effects, no text.",
+ "checks": [
+  {
+   "id": "edge-right",
+   "level": "look",
+   "text": {
+    "en": "Touches the right edge in frames 10-16, 18-32: is something cut off?",
+    "vi": "Chạm cạnh phải ở khung 10-16, 18-32: có gì bị cắt không?"
+   },
+   "frames": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "by": "sprite-animation"
+  },
+  {
+   "id": "drift",
+   "level": "info",
+   "text": {
+    "en": "The foot point moves 35.8 px sideways and 4.0 px up or down.",
+    "vi": "Điểm chân di chuyển 35.8 px ngang và 4.0 px dọc."
+   },
+   "by": "sprite-animation"
+  }
+ ]
+}

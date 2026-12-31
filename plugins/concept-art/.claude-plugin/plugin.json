@@ -1,0 +1,12 @@
+{
+  "name": "concept-art",
+  "description": "Concept rounds (A/B/C), refine from a picked option, turnaround sheets, maps and UI parts in the game's style. Needs Python 3.9+ and a Runware key.",
+  "author": {
+    "name": "AssetCrew contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "gamedev",
+    "game-assets"
+  ]
+}

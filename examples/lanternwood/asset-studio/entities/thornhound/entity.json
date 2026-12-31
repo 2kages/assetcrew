@@ -1,0 +1,12 @@
+{
+ "kind": "enemy",
+ "names": {
+  "en": "Thornhound",
+  "vi": "Chó Gai Bóng"
+ },
+ "group": "The Gloam",
+ "fields": {
+  "role": "Fast flanker",
+  "tier": "2"
+ }
+}

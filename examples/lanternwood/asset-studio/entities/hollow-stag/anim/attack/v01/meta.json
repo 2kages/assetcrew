@@ -1,0 +1,32 @@
+{
+ "fps": 12,
+ "model": "Omni 1.2 Flash (Google Flow, included in a Google AI subscription, no per-call cost) + chroma key and frame cut (code)",
+ "cost": 0,
+ "note": "Rear and stomp, cut 4.17-6.77 s from the idle clip.",
+ "time": "2026-12-10T12:03:00",
+ "anchor": [
+  0.495,
+  0.964
+ ],
+ "prompt": "A towering stag made of living shadow with enormous antlers hung with dead lanterns stands on a flat solid pure green background, side view facing left. For the first four seconds it breathes slowly, the hanging lanterns sway on the antlers and its head turns slightly. Then it rears up on its hind legs and stamps both front hooves down hard; it settles back to exactly the starting pose and holds still for the last second. Locked-off static camera: no zoom, no pan, no cut. Keep the design, colors and proportions exactly as in the image in every frame. Everything stays solid and sharp: no motion blur, no trails. The background stays flat pure green the whole time: no floor, no shadows, no particles outside the character, no effects, no text.",
+ "checks": [
+  {
+   "id": "specks",
+   "level": "look",
+   "text": {
+    "en": "About 4.9 loose specks per frame: dirt, or sparks that belong there?",
+    "vi": "Khoảng 4.9 đốm rời mỗi khung: bụi bẩn hay tia lửa cố ý?"
+   },
+   "by": "sprite-animation"
+  },
+  {
+   "id": "drift",
+   "level": "info",
+   "text": {
+    "en": "The foot point moves 65.2 px sideways and 25.0 px up or down.",
+    "vi": "Điểm chân di chuyển 65.2 px ngang và 25.0 px dọc."
+   },
+   "by": "sprite-animation"
+  }
+ ]
+}

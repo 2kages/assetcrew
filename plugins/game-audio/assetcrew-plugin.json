@@ -1,0 +1,15 @@
+{
+  "id": "game-audio",
+  "name": { "en": "Game audio", "vi": "Âm thanh game" },
+  "version": "0.1.0",
+  "description": "Sound effect takes, seamless music loops and voice lines, encoded small (Opus) and written as new versions where the studio reads them, with model, cost, prompt and loudness.",
+  "license": "MIT",
+  "studio": ">=0.1.0",
+  "skills": ["skills/game-audio"],
+  "settings": [
+    { "id": "RUNWARE_API_KEY", "label": { "en": "Runware API key", "vi": "Khoá API Runware" }, "secret": true, "env": "RUNWARE_API_KEY",
+      "description": "https://runware.ai: pay per call (music loop $0.009–0.04, sound effect $0.01 per second, voice line about $0.002)." },
+    { "id": "ASSETCREW_COST_LOG", "label": { "en": "Cost log file", "vi": "File ghi chi phí" }, "secret": false, "env": "ASSETCREW_COST_LOG",
+      "description": "Optional. Every paid call appends {at, model, cost, out} here; default <game>/asset-studio/costs.jsonl. The studio counts files named costs*.jsonl inside the game folder." }
+  ]
+}

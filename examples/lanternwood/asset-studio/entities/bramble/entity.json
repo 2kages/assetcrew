@@ -1,0 +1,12 @@
+{
+ "kind": "hero",
+ "names": {
+  "en": "Bramble, the Moss Knight",
+  "vi": "Bramble, Hiệp sĩ Rêu"
+ },
+ "group": "Wardens",
+ "fields": {
+  "role": "Melee tank: holds the lane",
+  "range": "Melee"
+ }
+}

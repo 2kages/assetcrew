@@ -1,0 +1,58 @@
+{
+ "fps": 12,
+ "model": "Omni 1.2 Flash (Google Flow, included in a Google AI subscription, no per-call cost) + chroma key and frame cut (code)",
+ "cost": 0,
+ "note": "Lantern bolt, cut 3.6-6.0 s of the idle v01 clip; the flare's magenta fringe re-tinted to lantern amber in code.",
+ "time": "2026-12-10T11:54:00",
+ "anchor": [
+  0.426,
+  0.988
+ ],
+ "prompt": "A young lantern witch stands on a flat solid pure magenta background, side view facing right. For the first three seconds she stands calmly, breathing, her cloak hem stirring and the moth on her hat slowly opening and closing its wings. Then she lifts her lantern staff forward with both hands, the lantern flares brighter and a small ball of warm amber light shoots out of the lantern and flies out of the frame to the right; she lowers the staff back to exactly the starting pose and holds still for the last second. Locked-off static camera: no zoom, no pan, no cut. Keep the design, colors and proportions exactly as in the image in every frame. Everything stays solid and sharp: no motion blur, no trails. The background stays flat pure magenta the whole time: no floor, no shadows, no particles outside the character, no effects, no text.",
+ "checks": [
+  {
+   "id": "edge-left",
+   "level": "look",
+   "text": {
+    "en": "Touches the left edge in frames 4-14: is something cut off?",
+    "vi": "Chạm cạnh trái ở khung 4-14: có gì bị cắt không?"
+   },
+   "frames": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "by": "sprite-animation"
+  },
+  {
+   "id": "edge-right",
+   "level": "look",
+   "text": {
+    "en": "Touches the right edge in frames 7-17: is something cut off?",
+    "vi": "Chạm cạnh phải ở khung 7-17: có gì bị cắt không?"
+   },
+   "frames": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ],
+   "by": "sprite-animation"
+  }
+ ]
+}

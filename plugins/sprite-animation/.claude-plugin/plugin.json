@@ -1,0 +1,12 @@
+{
+  "name": "sprite-animation",
+  "description": "Character image to a transparent, looped frame animation with quality gates. Needs Node 22+, Python with numpy and pillow, ffmpeg; a Runware key for generated clips.",
+  "author": {
+    "name": "AssetCrew contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "gamedev",
+    "game-assets"
+  ]
+}

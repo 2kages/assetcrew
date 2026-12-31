@@ -1,0 +1,22 @@
+Lanternwood demo assets (everything under examples/lanternwood)
+
+To the extent possible under law, the AssetCrew contributors have waived all copyright and related or
+neighboring rights to the Lanternwood demo assets under
+CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/
+
+These assets were made with AI tools and code for this repo. The waiver covers the rights the contributors hold,
+if any. It does not speak for the providers of those tools, and none of them has reviewed it. Their terms can
+limit some uses: the Google Terms of Service, for example, do not allow using AI-generated content from their
+services to develop machine learning models or related AI technology.
+
+What is known about how they were made (the round.json / meta.json files next to them hold the details):
+
+- Concepts: Nano Banana 2.1 (Google AI Studio).
+- Animations: Omni 1.2 Flash (Google Flow), keyed and cut in code. The Lantern Shrine idle and the Gloamling
+  death were made in code.
+- Map mossbridge-hollow: Seedream 4.0 (through Runware).
+- Music gloam-battle v02: ACE-Step v1.5 (through Runware).
+- Music lanternwood-theme v02: Lyria 3 Clip (Google, through Runware).
+- Music gloam-battle v01 and lanternwood-theme v01: rendered with the FluidR3_GM soundfont (MIT).
+- Voice line bramble-rally v01: Kokoro-82M (Apache-2.0).
+- Sound effects, UI parts, the map gloam-marsh and the lantern-shrine 3D model: the tool was not recorded.

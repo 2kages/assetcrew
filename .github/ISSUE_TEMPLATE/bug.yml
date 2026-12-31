@@ -1,0 +1,45 @@
+name: Bug
+description: Something does not work the way it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Paste error messages as text. Remove keys and private paths.
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If it also happens in the Lanternwood demo, use that. If not, describe the folder layout of your game.
+      placeholder: |
+        1. pnpm start
+        2. Open Lanternwood, Entities, Wren
+        3. ...
+    validations: { required: true }
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where?
+      options: [Studio (web page), assetcrew command, Import, Agent skill, Bundled plugin, In-app chat, Install or start, Docs, Not sure]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "Output of `git rev-parse --short HEAD` in the AssetCrew folder"
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Operating system, `node -v`, `pnpm -v`, and the browser if it is about the page
+      placeholder: macOS 26, Node 22.20, pnpm 8.15.9, Firefox
+    validations: { required: true }
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: What the terminal running the studio printed. For a plugin, use Settings, Plugins, Logs.
+      render: text

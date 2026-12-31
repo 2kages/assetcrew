@@ -1,0 +1,12 @@
+{
+ "kind": "hero",
+ "names": {
+  "en": "Wren, the Lantern Witch",
+  "vi": "Wren, Phù thủy Đèn lồng"
+ },
+ "group": "Wardens",
+ "fields": {
+  "role": "Caster: lantern bolts, light that slows the Gloam",
+  "range": "Medium"
+ }
+}

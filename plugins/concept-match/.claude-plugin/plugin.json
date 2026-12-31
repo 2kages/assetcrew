@@ -1,0 +1,12 @@
+{
+  "name": "concept-match",
+  "description": "Compare a finished animation with its concept and list the design details that were kept, changed or lost. Needs Python with numpy and pillow; ffmpeg for video versions.",
+  "author": {
+    "name": "AssetCrew contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "gamedev",
+    "game-assets"
+  ]
+}

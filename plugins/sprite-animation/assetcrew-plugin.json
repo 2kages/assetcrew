@@ -1,0 +1,15 @@
+{
+  "id": "sprite-animation",
+  "name": { "en": "Sprite animation", "vi": "Hoạt ảnh sprite" },
+  "version": "0.1.0",
+  "description": "Turn a character image into a transparent, game-ready frame animation: image-to-video on Runware (or any mp4 you bring), chroma key, loop cut, feet anchor and quality gates.",
+  "license": "MIT",
+  "studio": ">=0.1.0",
+  "skills": ["skills/sprite-animation"],
+  "settings": [
+    { "id": "RUNWARE_API_KEY", "label": { "en": "Runware API key", "vi": "Khoá API Runware" }, "secret": true, "env": "RUNWARE_API_KEY",
+      "description": "https://runware.ai — pay per call. A 5 s clip at 480p costs about $0.25-0.35 (README: Models and prices)." },
+    { "id": "ASSETCREW_COST_LOG", "label": { "en": "Cost log file", "vi": "File ghi chi phí" }, "secret": false, "env": "ASSETCREW_COST_LOG",
+      "description": "Optional. Every paid call appends {at, model, cost, out} here; default <game>/asset-studio/costs.jsonl. The studio counts files named costs*.jsonl inside the game folder." }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+ "kind": "tower",
+ "names": {
+  "en": "Firefly Hive",
+  "vi": "Tổ Đom đóm"
+ },
+ "group": "Towers",
+ "fields": {
+  "role": "Ranged tower: firefly swarms"
+ }
+}

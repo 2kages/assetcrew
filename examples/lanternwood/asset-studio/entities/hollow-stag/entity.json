@@ -1,0 +1,13 @@
+{
+ "kind": "enemy",
+ "names": {
+  "en": "The Hollow Stag",
+  "vi": "Hươu Rỗng"
+ },
+ "group": "The Gloam",
+ "level": 3,
+ "fields": {
+  "role": "Boss: puts out lanterns in a wide radius",
+  "tier": "Boss"
+ }
+}

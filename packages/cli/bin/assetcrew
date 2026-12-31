@@ -1,0 +1,12 @@
+#!/usr/bin/env node
+// Runs the CLI with the server's tsx + deps (single install of yaml/sharp, no pnpm workspace), in this process.
+// Node resolves the real path of this file, so it also works through a symlink (~/.local/bin/assetcrew).
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+
+const server = createRequire(new URL("../../../apps/server/package.json", import.meta.url));
+let tsx;
+try { tsx = server.resolve("tsx"); }
+catch { console.error("assetcrew: dependencies are missing; run `pnpm install` in the AssetCrew folder"); process.exit(1); }
+await import(pathToFileURL(tsx).href);
+await import(new URL("../src/index.ts", import.meta.url).href);

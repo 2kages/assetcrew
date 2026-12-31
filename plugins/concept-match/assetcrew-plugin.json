@@ -1,0 +1,9 @@
+{
+  "id": "concept-match",
+  "name": { "en": "Concept match", "vi": "So với concept" },
+  "version": "0.1.0",
+  "description": "Compare a finished animation with its concept: one board with matching crops for an agent to read, and what it found shown beside Approve. Free, runs locally.",
+  "license": "MIT",
+  "studio": ">=0.1.0",
+  "skills": ["skills/concept-match"]
+}

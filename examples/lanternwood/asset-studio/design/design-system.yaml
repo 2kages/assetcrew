@@ -1,0 +1,103 @@
+names: { en: Lanternwood UI, vi: UI Lanternwood }
+version: "0.3"
+tokens:
+  - asset-studio/ui/tokens.json
+sections:
+  - id: style
+    names: { en: Art direction, vi: Phong cách }
+    summary: Cozy-dark storybook. The forest is deep teal night; lantern amber is the only warm light; the Gloam is living shadow.
+    body: |
+      **Mood.** A bedtime story told by lantern light: dark, but safe while the lanterns burn. Never grimdark, never neon.
+
+      **Look.** Hand-painted gouache and watercolor with crisp silhouettes. Soft paper texture inside shapes, clean edges outside them, so sprites read at 96 px.
+
+      **Color.** Pine teal, night indigo and moss green carry 90 % of every screen. Lantern amber (`amber-400`) is the one key accent: primary actions, currency, the light the player protects. The Gloam's creatures are ink-black with violet edges (`gloam-400`) and pale eyes, so friend and foe split by temperature at a glance.
+
+      **UI materials.** Dark weathered wood with a thin moss trim, brass fittings, amber glass. 3 px dark bark outline on everything you can tap.
+
+      **Do.** Rim light from the nearest lantern. Round, friendly shapes for the spirits; spiky, smoky shapes for the Gloam. Leave space around figures.
+
+      **Don't.** Text inside generated art. Gradients that look like plastic. Pure black outside the Gloam. More than one warm accent per screen.
+    keywords: [hand-painted, gouache, storybook, cozy-dark, lantern amber accent, moss, living shadow]
+    prompt: >-
+      Lanternwood art style: hand-painted 2D fantasy game art with a cozy-dark storybook mood; soft gouache and watercolor
+      brushwork with crisp, readable silhouettes and clean edges; palette of deep pine teal, night indigo and moss green, with
+      warm amber lantern light as the single key accent; glowing rim light from lanterns and fireflies; subtle paper texture.
+      Creatures of the Gloam are living shadow: ink-black bodies with violet edges and pale glowing eyes.
+      No text, no letters, no logo, no watermark, no signature.
+    images:
+      - { path: asset-studio/maps/mossbridge-hollow.webp, caption: "Level 1 lane map: the mood every screen sits on" }
+      - { path: asset-studio/entities/wren/concept/r2/A.webp, caption: "Hero read: amber light on a teal night" }
+      - { path: asset-studio/entities/hollow-stag/concept/r1/A.webp, caption: "The Gloam: ink-black, violet edge, pale eyes" }
+  - id: principles
+    names: { en: Principles, vi: Nguyên tắc }
+    summary: Five rules every screen follows.
+    items:
+      - { id: one-light, title: "One lantern per screen", why: "Amber marks the one action that matters now; two amber buttons means the screen has no answer." }
+      - { id: lane-first, title: "The lane is never covered", why: "Defense is about reading the path. Panels slide in from the edges and leave the lane visible." }
+      - { id: friend-foe-temperature, title: "Warm is ours, cold is theirs", why: "Players tell spirits from Gloam creatures by color temperature before they see shapes." }
+      - { id: thumb-zone, title: "Actions sit in the thumb zone", why: "Tower build and hero skills are bottom corners on phones; nothing tappable in the top 15 %." }
+      - { id: show-cost, title: "Every buy shows its ember cost on the button", why: "No hidden prices; disabled state explains itself by the dimmed cost." }
+  - id: tokens
+    names: { en: Tokens, vi: Token }
+    summary: Colors, type, spacing, radius, stroke, glow and motion, read live from asset-studio/ui/tokens.json.
+  - id: layout
+    names: { en: Layout, vi: Bố cục }
+    summary: Landscape 16:9, base 1920 × 1080, scale to fit height; safe area 64 px on the sides.
+    body: |
+      - **Orientation**: landscape only. Base canvas 1920 × 1080, scaled to fit the height; wider screens show more forest at the sides.
+      - **Safe areas**: 64 px left / right (notches), 24 px top / bottom.
+      - **Fixed regions**: resources top-left (embers, lives), wave counter top-center, pause top-right, hero portraits bottom-left, build ring around the tapped build spot.
+      - **Panels** slide from the right edge, max 40 % width, so the lane stays visible.
+  - id: components
+    names: { en: Components, vi: Thành phần }
+    type: components
+    summary: Every reusable part, with the states it must be drawn in. Each state is its own file under asset-studio/ui.
+    items:
+      - { id: button/primary, title: Primary button, text: "The one main action (Start wave, Build). Amber glass in a wooden frame. States: primary, primary-pressed, primary-disabled.", states: [normal, pressed, disabled] }
+      - { id: button/primary-pressed, title: Primary button (pressed), text: "Pressed: sunk 3 px, drop shadow gone, glow brighter.", states: [pressed] }
+      - { id: button/primary-disabled, title: Primary button (disabled), text: "Disabled: desaturated, lantern unlit; the cost stays readable.", states: [disabled] }
+      - { id: button/round, title: Round icon button, text: "Pause, settings, close. Wooden disc with a brass rim; tap area ≥ 88 px at base size.", states: [normal, pressed] }
+      - { id: panel/frame, title: Panel frame, text: "Dark wood with moss trim; 9-slice with 64 px corners.", states: [normal] }
+      - { id: panel/portrait, title: Hero portrait frame, text: "Round brass-and-wood frame for hero portraits; the skill ring fills around it.", states: [normal, selected] }
+      - { id: icon/ember, title: Ember (currency), text: "Earned from defeated Gloam creatures; spent on towers." }
+      - { id: icon/lantern-heart, title: Lives, text: "Each creature that reaches the shrine dims one." }
+      - { id: icon/moonstone, title: Moonstone, text: "Rare currency for hero upgrades." }
+      - { id: icon/wave, title: Wave, text: "Gloam wave counter and the call-early button." }
+      - { id: bar/hp, title: Health bar, text: "Moss green for spirits, violet for the Gloam; damage trail in amber.", states: [ally, enemy] }
+  - id: icons
+    names: { en: Icons, vi: Biểu tượng }
+    summary: One concept, one icon.
+    items:
+      - { id: embers, title: "Embers → icon/ember", image: asset-studio/ui/icon/ember.png }
+      - { id: lives, title: "Lives → icon/lantern-heart", image: asset-studio/ui/icon/lantern-heart.png }
+      - { id: moonstones, title: "Moonstones → icon/moonstone", image: asset-studio/ui/icon/moonstone.png }
+      - { id: waves, title: "Waves → icon/wave", image: asset-studio/ui/icon/wave.png }
+  - id: screens
+    names: { en: Screens, vi: Màn hình }
+    summary: Level backgrounds the HUD sits on.
+    images:
+      - { path: asset-studio/maps/mossbridge-hollow.webp, caption: "Level 1: Mossbridge Hollow" }
+      - { path: asset-studio/maps/gloam-marsh.webp, caption: "Level 2: Gloam Marsh" }
+  - id: motion
+    names: { en: Motion, vi: Chuyển động }
+    summary: Soft and springy for spirits, smeared and smoky for the Gloam.
+    body: |
+      - **Press**: 90 ms, scale 0.96 and 3 px down; the amber glow brightens on release.
+      - **Panels**: slide in 220 ms with a slight overshoot; out in 160 ms, no overshoot.
+      - **Hits**: 40 ms hit stop on heavy hits only (boss, knight shield bash); a 2 px shake, never more.
+      - **Rewards**: embers fly from the defeated creature to the counter on a 600 ms arc, the counter pops 120 ms.
+      - **Gloam deaths**: the body dissolves into smoke upward over 400 ms; pale eyes go out last.
+  - id: checklist
+    names: { en: Checklist, vi: Danh sách kiểm tra }
+    items:
+      - { id: one-amber, title: "Is there exactly one amber call to action?" }
+      - { id: lane-visible, title: "Is the lane still readable with this screen open?" }
+      - { id: outline, title: "Does every tappable part have the 3 px bark outline and a pressed state?" }
+      - { id: no-text-art, title: "Is all text live text (no words baked into art)?" }
+      - { id: temp-split, title: "Can you tell friend from foe in grayscale + temperature alone?" }
+  - id: decisions
+    names: { en: Decisions, vi: Quyết định }
+    items:
+      - { id: d1, title: "2026-12-10: button states are separate files (button/primary-pressed, -disabled) so each can be reviewed on its own." }
+      - { id: d2, title: "Open: does the health bar get its own art, or stay drawn in code from tokens?" }

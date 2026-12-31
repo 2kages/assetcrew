@@ -1,0 +1,45 @@
+{
+ "fps": 12,
+ "model": "Omni 1.2 Flash (Google Flow, included in a Google AI subscription, no per-call cost) + chroma key and frame cut (code)",
+ "cost": 0,
+ "note": "Breathing, lanterns swaying on the antlers; cut 0.25-2.75 s. Sprite base: Nano Banana 2.1 from concept r2/A.",
+ "time": "2026-12-10T12:03:00",
+ "anchor": [
+  0.539,
+  0.982
+ ],
+ "prompt": "A towering stag made of living shadow with enormous antlers hung with dead lanterns stands on a flat solid pure green background, side view facing left. For the first four seconds it breathes slowly, the hanging lanterns sway on the antlers and its head turns slightly. Then it rears up on its hind legs and stamps both front hooves down hard; it settles back to exactly the starting pose and holds still for the last second. Locked-off static camera: no zoom, no pan, no cut. Keep the design, colors and proportions exactly as in the image in every frame. Everything stays solid and sharp: no motion blur, no trails. The background stays flat pure green the whole time: no floor, no shadows, no particles outside the character, no effects, no text.",
+ "checks": [
+  {
+   "id": "seam",
+   "level": "look",
+   "text": {
+    "en": "The step from the last frame to the first is 5.9 times a normal step: does the loop jump?",
+    "vi": "Bước từ khung cuối về khung đầu gấp 5.9 lần bước thường: vòng lặp có giật không?"
+   },
+   "frames": [
+    30,
+    1
+   ],
+   "by": "sprite-animation"
+  },
+  {
+   "id": "specks",
+   "level": "look",
+   "text": {
+    "en": "About 5.5 loose specks per frame: dirt, or sparks that belong there?",
+    "vi": "Khoảng 5.5 đốm rời mỗi khung: bụi bẩn hay tia lửa cố ý?"
+   },
+   "by": "sprite-animation"
+  },
+  {
+   "id": "scale",
+   "level": "look",
+   "text": {
+    "en": "1.16 times as tall as attack/v01: does the size jump when the game switches?",
+    "vi": "Cao gấp 1.16 lần attack/v01: đổi hoạt ảnh trong game có bị nhảy cỡ không?"
+   },
+   "by": "sprite-animation"
+  }
+ ]
+}

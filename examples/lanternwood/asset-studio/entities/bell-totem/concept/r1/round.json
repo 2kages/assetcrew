@@ -1,0 +1,7 @@
+{
+ "prompt": "Lanternwood art style: hand-painted 2D fantasy game art with a cozy-dark storybook mood; soft gouache and watercolor brushwork with crisp, readable silhouettes and clean edges; palette of deep pine teal, night indigo and moss green, with warm amber lantern light as the single key accent; glowing rim light from lanterns and fireflies; subtle paper texture. Creatures of the Gloam are living shadow: ink-black bodies with violet edges and pale glowing eyes. No text, no letters, no logo, no watermark, no signature. Prop concept art for a 2D lane-defense game: one object, three-quarter top-down view, centered with space around it, on a plain softly lit dark slate-teal backdrop with a faint ground shadow, no scenery. Wind-Bell Totem: a support tower, a carved wooden totem pole with owl and fox faces, hung with small bronze wind bells and ribbons, faint blue-white ripples of sound around the bells. (+ one variant line per option, see note)",
+ "model": "gemini-nano-banana-2.1 (Google AI Studio, included in a Google AI subscription, no per-call cost)",
+ "cost": 0,
+ "note": "Round 1: three directions. A: Variant A: thin and tall with three bells. B: Variant B: thick with a cross-beam holding a row of bells, mossy base stones. C: Variant C: a tree branch arch with many tiny bells and glowing seed pods.",
+ "time": "2026-12-10T11:30:00"
+}

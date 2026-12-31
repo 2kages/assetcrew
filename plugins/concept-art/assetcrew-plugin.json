@@ -1,0 +1,19 @@
+{
+  "id": "concept-art",
+  "name": { "en": "Concept art", "vi": "Concept art" },
+  "version": "0.1.0",
+  "description": "Concept rounds (options A, B, C…, refine from a reference, character turnaround sheets), maps and UI parts in your game's style, written where the studio reads them with model, cost and prompt.",
+  "license": "MIT",
+  "studio": ">=0.1.0",
+  "skills": ["skills/concept-art"],
+  "settings": [
+    { "id": "RUNWARE_API_KEY", "label": { "en": "Runware API key", "vi": "Khoá API Runware" }, "secret": true, "env": "RUNWARE_API_KEY",
+      "description": "https://runware.ai: default provider, pay per image (FLUX 3 Klein about $0.0024 per 1024 px image)." },
+    { "id": "OPENAI_API_KEY", "label": { "en": "OpenAI API key", "vi": "Khoá API OpenAI" }, "secret": true, "env": "OPENAI_API_KEY",
+      "description": "Optional: --provider openai (GPT Image), untested live. Billed by OpenAI." },
+    { "id": "GEMINI_API_KEY", "label": { "en": "Gemini API key", "vi": "Khoá API Gemini" }, "secret": true, "env": "GEMINI_API_KEY",
+      "description": "Optional: --provider gemini (Gemini image models, Google AI Studio key), untested live." },
+    { "id": "ASSETCREW_COST_LOG", "label": { "en": "Cost log file", "vi": "File ghi chi phí" }, "secret": false, "env": "ASSETCREW_COST_LOG",
+      "description": "Optional. Every paid call appends {at, model, cost, out} here; default <game>/asset-studio/costs.jsonl. The studio counts files named costs*.jsonl inside the game folder." }
+  ]
+}
