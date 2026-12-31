@@ -3,6 +3,8 @@
 // and builds the web app in vite mode "demo" (src/fixtures/demo answers the API from the snapshot).
 //   --base <path>   site folder, default "./" (works in any folder)      --repo <url>   install link, default: the git origin
 //   --by <url>     who made it, a link in the bar, default: none
+//   --games <file> games reviewed with the studio, behind a button in the bar, default: none. A JSON list of
+//                  {name, text: {en, vi?}, image: "<file beside the list>", links: [{label: {en, vi?}, url}]}
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -86,6 +88,22 @@ export function fileUrls(value, out = new Set()) {
   return out;
 }
 
+/** The list of `--games`, checked, with its pictures as data the caller writes: [{game, file, to}]. */
+export function readGames(list) {
+  const dir = fs.realpathSync(path.dirname(path.resolve(list))); const games = JSON.parse(fs.readFileSync(list, "utf8"));
+  const text = (t) => typeof t?.en === "string" && t.en !== "" && (t.vi === undefined || typeof t.vi === "string");
+  if (!Array.isArray(games)) throw new Error("--games: not a list");
+  return games.map((g, i) => {
+    const bad = (what) => { throw new Error(`--games: ${g?.name ?? `entry ${i + 1}`}: ${what}`); };
+    if (typeof g?.name !== "string" || !g.name || !text(g.text)) bad("name or text is missing");
+    if (!Array.isArray(g.links) || !g.links.every((l) => text(l?.label) && /^https:\/\/[^\s"<>]+$/.test(l.url))) bad("a link needs a label and an https URL");
+    if (typeof g.image !== "string" || !/^[\w-]+\.(webp|png|jpg)$/.test(g.image)) bad("image must be a webp, png or jpg file beside the list");
+    const file = path.join(dir, g.image); if (!fs.existsSync(file) || fs.realpathSync(file) !== file) bad(`no picture ${g.image}`);
+    const pick = ({ en, vi }) => ({ en, ...(vi && { vi }) });
+    return { file, game: { name: g.name, text: pick(g.text), image: `games/${g.image}`, links: g.links.map((l) => ({ label: pick(l.label), url: l.url })) } };
+  });
+}
+
 async function copyMedia(server, urls) {
   for (const u of urls) {
     const to = path.join(OUT, decodeURIComponent(u));
@@ -126,7 +144,7 @@ function repoUrl() {
 
 async function main() {
   const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
-  const repo = arg("--repo") ?? repoUrl(); const base = arg("--base") ?? "./"; const by = arg("--by") ?? "";
+  const repo = arg("--repo") ?? repoUrl(); const base = arg("--base") ?? "./"; const by = arg("--by") ?? ""; const games = arg("--games") ? readGames(arg("--games")) : [];
   if (!/^https:\/\/[\w./-]+$/.test(repo) || !/^[\w./-]+$/.test(base)) throw new Error("--repo must be an https URL and --base a path");
   if (by && !/^https:\/\/[\w./?=&-]+$/.test(by)) throw new Error("--by must be an https URL");
   const code = await new Promise((done) => pnpm(["-C", "apps/web", "exec", "vite", "build", "--mode", "demo", "--outDir", "dist-demo", "--emptyOutDir", "--base", base], { cwd: ROOT, stdio: "inherit" }).on("error", () => done(1)).on("exit", done));
@@ -135,7 +153,9 @@ async function main() {
   try {
     const snap = await takeSnapshot(server, repo, by); const urls = fileUrls(snap);
     await copyMedia(server, urls);
-    fs.writeFileSync(path.join(OUT, "snapshot.json"), JSON.stringify(snap));
+    fs.writeFileSync(path.join(OUT, "snapshot.json"), JSON.stringify({ ...snap, ...(games.length && { games: games.map((g) => g.game) }) })); // not in the hash: a new list keeps what a visitor changed
+    if (games.length) fs.mkdirSync(path.join(OUT, "games"));
+    for (const { file, game } of games) fs.copyFileSync(file, path.join(OUT, game.image));
     fs.writeFileSync(path.join(OUT, ".gitignore"), "*\n");
     assertClean(server.tmp);
     console.log(`demo of ${snap.projects.map((p) => p.info.id).join(", ")}: ${urls.size} files in apps/web/dist-demo`);

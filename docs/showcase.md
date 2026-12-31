@@ -19,6 +19,8 @@ These games are not part of this repo, and their art is not covered by its licen
 
 ## Titan Blood
 
+**Out now, free:** [App Store](https://apps.apple.com/app/titan-blood-td/id6829691445) · [Google Play](https://play.google.com/store/apps/details?id=com.titanbloodtd.game)
+
 The first idle of the boss Ashkar on the left, the redrawn one on the right. One clock plays both, and **Overlay** puts them on top of each other to show how much the size changed.
 
 <img src="media/showcase-titan-blood.webp" width="100%" alt="Two versions of a boss's idle animation played side by side, then laid over each other">
@@ -41,6 +43,8 @@ A map with its numbered build spots. The spots and the picture layers come from 
 
 ## Overcleave
 
+**Playable now:** [play in your browser](https://overcleave.vizshots.dev/?utm_source=assetcrew&utm_medium=showcase), no account needed · [wishlist](https://2kages.com/?utm_source=assetcrew&utm_medium=showcase#list)
+
 The Rat King changed completely between two versions of his attack.
 
 <img src="media/showcase-overcleave.webp" width="100%" alt="A robed rat and a muscular rat with a cleaver attack side by side, then laid over each other">
@@ -55,6 +59,8 @@ The redrawn Rat King in his concept round, waiting for a decision.
 
 ## Land of Twenty Shrines
 
+**In development:** [play the test build](https://firstgame.lab.kiennt.com/?utm_source=assetcrew&utm_medium=showcase) · [wishlist](https://2kages.com/?utm_source=assetcrew&utm_medium=showcase#list)
+
 Two takes of the same axe swing. The difference is in the timing, so it only shows when both play together.
 
 <img src="media/showcase-twenty-shrines.webp" width="100%" alt="An orc with two axes, two versions of its attack side by side, then laid over each other">
@@ -62,6 +68,8 @@ Two takes of the same axe swing. The difference is in the timing, so it only sho
 <img src="screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="Units of Land of Twenty Shrines as cards: an elf archer, an orc, a clockwork fighter, a crystal giant and others">
 
 ## One Sword Sect
+
+**In development:** [wishlist](https://2kages.com/?utm_source=assetcrew&utm_medium=showcase#list)
 
 A 3D character is reviewed in the same place as a sprite. In this game each clip in the model file is an animation slot, with its own **Approve** and note, and the model turns when you drag it.
 

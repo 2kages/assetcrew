@@ -1,3 +1,5 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -7,7 +9,7 @@ import { Demo, NeedsInstall, AGENTS, PROVIDERS, STORE_KEY, type Snapshot } from 
 
 /** The online demo against the real server: same reads, same rules for every review decision. */
 const script = pathToFileURL(join(__dirname, "../../../../scripts/build-demo.mjs")).href;
-interface Build { startServer(): Promise<Server>; takeSnapshot(s: Server, repo?: string): Promise<Snapshot>; scrub(v: unknown, tmp: string): unknown; fileUrls(v: unknown): Set<string> }
+interface Build { startServer(): Promise<Server>; takeSnapshot(s: Server, repo?: string): Promise<Snapshot>; scrub(v: unknown, tmp: string): unknown; fileUrls(v: unknown): Set<string>; readGames(file: string): { file: string; game: object }[] }
 interface Server { url: string; tmp: string; stop(): Promise<void> }
 let build: Build; let server: Server; let snap: Snapshot;
 beforeAll(async () => {
@@ -31,6 +33,15 @@ async function sameReads(demo: Demo) {
 }
 
 describe("online demo", () => {
+  it("takes a list of games made with the studio: pictures beside the list and https links only", () => {
+    const dir = mkdtempSync(join(tmpdir(), "assetcrew-games-")); const list = join(dir, "games.json"); writeFileSync(join(dir, "a.webp"), "x");
+    const game = { name: "Moss", text: { en: "A game." }, image: "a.webp", links: [{ label: { en: "Play" }, url: "https://example.com/" }] };
+    const read = (g: object) => { writeFileSync(list, JSON.stringify([g])); return build.readGames(list); };
+    try {
+      expect(read({ ...game, note: "internal" })[0].game).toEqual({ ...game, image: "games/a.webp" }); // nothing else gets published
+      for (const bad of [{ image: "../a.webp" }, { image: "b.webp" }, { links: [{ label: { en: "x" }, url: "javascript:alert(1)" }] }, { text: {} }, { name: "" }]) expect(() => read({ ...game, ...bad }), JSON.stringify(bad)).toThrow("--games");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
   it("answers reads like the server, before and after review decisions", async () => {
     const store = storage(); const demo = new Demo(snap, store);
     await sameReads(demo);

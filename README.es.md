@@ -124,12 +124,12 @@ Un tower defense, un deckbuilder en pixel art, un roguelite de tragamonedas y un
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/screenshots/showcase-titan-blood-bosses.webp" width="100%" alt="Jefes de Titan Blood en tarjetas con su estado de revisión"><br><b>Titan Blood</b>: 83 personajes, torres y efectos</td>
-<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="Enemigos en pixel art de Overcleave agrupados por el lugar donde aparecen"><br><b>Overcleave</b>: enemigos agrupados por el lugar donde aparecen</td>
+<td width="50%" valign="top"><img src="docs/screenshots/showcase-titan-blood-bosses.webp" width="100%" alt="Jefes de Titan Blood en tarjetas con su estado de revisión"><br><b><a href="https://apps.apple.com/app/titan-blood-td/id6829691445">Titan Blood</a></b>: 83 personajes, torres y efectos</td>
+<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="Enemigos en pixel art de Overcleave agrupados por el lugar donde aparecen"><br><b><a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme">Overcleave</a></b>: enemigos agrupados por el lugar donde aparecen</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="Unidades de Land of Twenty Shrines en tarjetas"><br><b>Land of Twenty Shrines</b>: unidades, leídas de las carpetas que el juego ya tenía</td>
-<td valign="top"><img src="docs/screenshots/showcase-one-sword-sect.webp" width="100%" alt="Un personaje de One Sword Sect con las etapas de concepto, modelo y animación"><br><b>One Sword Sect</b>: concepto, modelo 3D y clips en una sola página</td>
+<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="Unidades de Land of Twenty Shrines en tarjetas"><br><b><a href="https://firstgame.lab.kiennt.com/?utm_source=assetcrew&amp;utm_medium=readme">Land of Twenty Shrines</a></b>: unidades, leídas de las carpetas que el juego ya tenía</td>
+<td valign="top"><img src="docs/screenshots/showcase-one-sword-sect.webp" width="100%" alt="Un personaje de One Sword Sect con las etapas de concepto, modelo y animación"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">One Sword Sect</a></b>: concepto, modelo 3D y clips en una sola página</td>
 </tr>
 </table>
 

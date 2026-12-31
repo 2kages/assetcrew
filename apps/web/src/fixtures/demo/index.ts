@@ -3,10 +3,10 @@ import { create } from "zustand";
 import { ApiError, notifyProject } from "../../api/client";
 import { translate } from "../../i18n";
 import { useStudio } from "../../store";
-import { Demo, NeedsInstall, type Snapshot } from "./handler";
+import { Demo, NeedsInstall, type DemoGame, type Snapshot } from "./handler";
 
 /** `asked`: the last action that needs the installed studio (time), so the bar can point at the install link. */
-export const useDemo = create<{ repo: string; by: string; changed: boolean; asked: number }>()(() => ({ repo: "", by: "", changed: false, asked: 0 }));
+export const useDemo = create<{ repo: string; by: string; games: DemoGame[]; changed: boolean; asked: number }>()(() => ({ repo: "", by: "", games: [], changed: false, asked: 0 }));
 
 let demo: Promise<Demo> | undefined;
 async function load(): Promise<Demo> {
@@ -18,7 +18,7 @@ async function load(): Promise<Demo> {
   let store: Storage | undefined;
   try { store = localStorage; } catch { /* blocked: changes last until the page closes */ }
   const d = new Demo(snap, store);
-  useDemo.setState({ repo: snap.repo, by: snap.by ?? "", changed: d.changed });
+  useDemo.setState({ repo: snap.repo, by: snap.by ?? "", games: snap.games ?? [], changed: d.changed });
   return d;
 }
 const ready = () => (demo ??= load().catch((e) => { demo = undefined; throw e; }));

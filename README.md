@@ -124,12 +124,12 @@ A tower defense game, a pixel art deckbuilder, a slot-machine roguelite and a 3D
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/screenshots/showcase-titan-blood-bosses.webp" width="100%" alt="Bosses of Titan Blood as cards with their review state"><br><b>Titan Blood</b>: 83 characters, towers and effects</td>
-<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="Pixel art enemies of Overcleave grouped by where they appear"><br><b>Overcleave</b>: enemies grouped by where they appear</td>
+<td width="50%" valign="top"><img src="docs/screenshots/showcase-titan-blood-bosses.webp" width="100%" alt="Bosses of Titan Blood as cards with their review state"><br><b><a href="https://apps.apple.com/app/titan-blood-td/id6829691445">Titan Blood</a></b>: 83 characters, towers and effects</td>
+<td width="50%" valign="top"><img src="docs/screenshots/showcase-overcleave-enemies.webp" width="100%" alt="Pixel art enemies of Overcleave grouped by where they appear"><br><b><a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme">Overcleave</a></b>: enemies grouped by where they appear</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="Units of Land of Twenty Shrines as cards"><br><b>Land of Twenty Shrines</b>: units, read from the folders the game already had</td>
-<td valign="top"><img src="docs/screenshots/showcase-one-sword-sect.webp" width="100%" alt="A character of One Sword Sect with concept, model and animation stages"><br><b>One Sword Sect</b>: concept, 3D model and clips on one page</td>
+<td valign="top"><img src="docs/screenshots/showcase-twenty-shrines-units.webp" width="100%" alt="Units of Land of Twenty Shrines as cards"><br><b><a href="https://firstgame.lab.kiennt.com/?utm_source=assetcrew&amp;utm_medium=readme">Land of Twenty Shrines</a></b>: units, read from the folders the game already had</td>
+<td valign="top"><img src="docs/screenshots/showcase-one-sword-sect.webp" width="100%" alt="A character of One Sword Sect with concept, model and animation stages"><br><b><a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list">One Sword Sect</a></b>: concept, 3D model and clips on one page</td>
 </tr>
 </table>
 

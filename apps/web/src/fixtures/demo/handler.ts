@@ -11,7 +11,9 @@ export interface ProjectSnapshot {
   info: ProjectInfo; entities: EntitySummary[]; details: Record<string, EntityDetail>; audio: AudioItem[]; maps: MapItem[]; ui: UiKit;
   tools: ToolInfo[]; skills: { id: string; description: string; scope: string }[]; suggest: OrgSuggestion[];
 }
-export interface Snapshot { v: 1; hash: string; repo: string; by?: string; plugins: PluginInfo[]; tools: ToolInfo[]; projects: ProjectSnapshot[] }
+/** A game reviewed with the studio: only a picture and links, its assets are not in the demo. */
+export interface DemoGame { name: string; text: { en: string; vi?: string }; image: string; links: { label: { en: string; vi?: string }; url: string }[] }
+export interface Snapshot { v: 1; hash: string; repo: string; by?: string; games?: DemoGame[]; plugins: PluginInfo[]; tools: ToolInfo[]; projects: ProjectSnapshot[] }
 
 /** This action needs the installed studio. */
 export class NeedsInstall extends Error { constructor() { super("needs the installed studio"); } }

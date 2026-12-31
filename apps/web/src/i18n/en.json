@@ -770,6 +770,8 @@
   "chat.setupRestart": "Installed it and still see this? Restart the studio so it can find the new program.",
   "demo.what": "Online demo: review a sample game. Your changes stay in this browser.",
   "demo.by": "Made by {name}",
+  "demo.games": "Real games",
+  "demo.gamesLead": "Reviewed in AssetCrew with these same pages. Their own files are not in this demo: here you see the studio at work, and where to play.",
   "demo.source": "Install from GitHub",
   "demo.reset": "Reset",
   "demo.resetHint": "Undo every change you made in this demo",
