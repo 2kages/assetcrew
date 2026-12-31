@@ -5,8 +5,9 @@ import { describe, expect, it } from "vitest";
 import { ChatSetup } from "../chat/ChatSetup";
 import { ApiError } from "../api/client";
 import { NotFound } from "../components/common";
-import { comparable, comparePair, CompareVersions, drawFrame, frameAt, onClock } from "../components/CompareVersions";
+import { comparable, comparePair, CompareVersions, onClock } from "../components/CompareVersions";
 import { studioFile } from "../components/ImageLightbox";
+import { drawFrame, frameAt } from "../components/player";
 import { approveBody, ItemNote, redoBody, RedoLine, ReviewButtons } from "../components/Review";
 import { translate } from "../i18n";
 import { ProjectContext } from "../layout/project";
@@ -14,10 +15,11 @@ import { Unavailable, UnknownProject } from "../layout/Shell";
 import { approveTake, chooseTake, Row, shownPick, takeShown, Undescribed, undescribed } from "../pages/Audio";
 import { canApprove, conceptName, conceptShown, slotShown } from "../pages/EntityDetail";
 import { approveUi, cardCandidate, UiCard } from "../pages/GameUi";
+import { inFilter, MapView } from "../pages/Maps";
 import { addPluginFolder, InGameConfirm, PluginCard } from "../pages/Plugins";
 import { OverviewBody } from "../pages/Overview";
 import { useStudio } from "../store";
-import type { StaleApproval, AnimSlot, AudioItem, EntityDetail, Overview, PluginInfo, ProjectInfo, UiComponent, VersionInfo } from "../types";
+import type { StaleApproval, AnimSlot, AudioItem, EntityDetail, MapItem, Overview, PluginInfo, ProjectInfo, UiComponent, VersionInfo } from "../types";
 
 useStudio.setState({ lang: "en" });
 const en = (k: string, p?: Record<string, string>) => translate("en", k, p);
@@ -269,5 +271,25 @@ describe("image viewer tools", () => {
     expect(studioFile("/other/files/g/a.png", "/some/repo/")).toBeNull();
     expect(studioFile("/some/repo/files/g/a.png")).toBeNull();
     expect(studioFile("/files/g/a.mp3")).toBeNull();
+  });
+});
+
+describe("a map", () => {
+  const map: MapItem = { id: "marsh", names: { en: "Marsh" }, state: "pending", image: "/files/g/maps/marsh.png", path: "maps/marsh.png", files: ["maps/marsh.png"], rev: "a" };
+  const view = (x: Partial<MapItem>) => html(<MapView m={{ ...map, ...x }} pid="g" onStatus={noop} />);
+  it("is approved, sent back and reopened like other assets", () => {
+    for (const k of ["action.approve", "action.sendBack"]) expect(view({})).toContain(en(k));
+    expect(view({ state: "approved" })).toContain(en("action.unapprove"));
+    const redo = view({ state: "redo", note: "darker" }); expect(redo).toContain("darker"); expect(redo).toContain(en("review.askPlaceholder")); expect(redo).not.toContain(en("action.sendBack"));
+    expect(view({ files: [] })).not.toContain(en("action.approve")); // nothing to look at
+  });
+  it("stays in a filtered list after it was sent back, so the note can be written", () => {
+    const back: MapItem = { ...map, state: "redo" };
+    expect(inFilter(map, "pending")).toBe(true); expect(inFilter(back, "pending")).toBe(false); expect(inFilter(back, "pending", "marsh")).toBe(true);
+    expect(inFilter({ ...map, state: "approved" }, "pending", "marsh")).toBe(false); // done: the next one comes up
+  });
+  it("says when the file was replaced after an approval or a request", () => {
+    expect(view({ stale: { why: "content", files: map.files! } })).toContain(en("review.stale.content"));
+    const h = view({ note: "darker", answeredBy: "file-1" }); expect(h).toContain(en("review.newer", { id: en("maps.replaced") })); expect(h).not.toContain("file-1");
   });
 });

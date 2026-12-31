@@ -231,6 +231,10 @@ export class Demo {
       const c = this.uiItem(p, rest.slice(0, -1).join("/")); const ev = this.uiStatus(c, b);
       log("ui.status", c.id, { state: b.state, ...ev }); return this.org(p, "ui", c.id, c);
     }
+    if (area === "maps" && status) {
+      const m = p.maps.find((x) => x.id === rest.slice(0, -1).join("/")) ?? bad(`map ${rest[0]}`); const ev = this.mapStatus(m, b);
+      log("map.status", m.id, { state: b.state, ...ev }); return m;
+    }
     if (area === "design" && status) {
       const s = p.ui.design.sections.find((x) => x.id === rest.slice(0, -1).join("/")) ?? bad(`design section ${rest[0]}`);
       log("design.status", s.id, { state: b.state, ...(keepsState(b, s.state) && b.state === undefined ? saveNote(s, b) : decide(s, b)) }); return p.ui.design;
@@ -320,6 +324,14 @@ export class Demo {
     }
     const ids = uiVersions(c).map((v) => v.id);
     return decide(c, b, { find: (v) => ids.find((x) => x === v), now: c.answeredBy ?? c.newer ?? c.pick ?? ids.at(-1), pick: (c.candidates?.length ?? 0) > 1 ? c.pick : undefined });
+  }
+  private mapStatus(m: MapItem, b: Body): Kept {
+    if (isNamed(b.version)) bad(`unknown version ${b.version}: a map has one set of files`);
+    b = withAddedNote(b, m);
+    if (keepsState(b, m.state)) return saveNote(m, b, { ...m });
+    if (b.state === "approved") { if (!m.files?.length) bad(`map ${m.id} has no files to approve`); seen(`map ${m.id}`, b, { files: m.files!, rev: m.rev ?? "" }); }
+    if (b.state === "redo" && b.rev !== undefined && b.rev !== m.rev) bad(`the files of map ${m.id} were changed after you opened them: look at them again`);
+    return decide(m, b);
   }
   private audioStatus(a: AudioItem, b: Body): Kept {
     const ids = audioPickIds(a);

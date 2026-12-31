@@ -37,10 +37,11 @@ for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
 
-KEYS = {"magenta": (255, 0, 255), "green": (0, 255, 0)}
+KEYS = {"magenta": (255, 0, 255), "green": (0, 255, 0), "blue": (0, 0, 255)}  # in the order --key auto tries them
 # "keyness" = how strongly a pixel looks like the key. Below LO it is the character (alpha 1), above HI it is
 # background (alpha 0), a linear ramp in between. Magenta: min(r,b) - g. Green: g - max(r,b).
-RAMP = {"magenta": (40.0, 110.0), "green": (40.0, 110.0), "custom": (135.0, 205.0)}
+# Blue: b - max(r,g). Any other colour goes by RGB distance, with no spill removal and no halo check.
+RAMP = {"magenta": (40.0, 110.0), "green": (40.0, 110.0), "blue": (40.0, 110.0), "custom": (135.0, 205.0)}
 IMG_EXT = (".png", ".webp", ".jpg", ".jpeg")
 
 
@@ -51,13 +52,14 @@ def die(msg):
 # ---------------------------------------------------------------- keying
 
 def parse_key(s):
-    if s in ("auto", "magenta", "green"):
+    if s == "auto" or s in KEYS:
         return s, None
     m = re.fullmatch(r"#?([0-9a-fA-F]{6})", s or "")
     if not m:
-        die("--key must be auto, magenta, green or #rrggbb")
+        die("--key must be auto, magenta, green, blue or #rrggbb")
     h = m.group(1)
-    return "custom", tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    rgb = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return next(((k, None) for k, v in KEYS.items() if v == rgb), ("custom", rgb))  # #0000ff is blue
 
 
 def keyness(rgb, key, key_rgb=None):
@@ -66,6 +68,8 @@ def keyness(rgb, key, key_rgb=None):
         return np.minimum(r, b) - g
     if key == "green":
         return g - np.maximum(r, b)
+    if key == "blue":
+        return b - np.maximum(r, g)
     d = np.sqrt(((rgb - np.array(key_rgb, np.float32)) ** 2).sum(-1))
     return 255.0 - d
 
@@ -81,17 +85,39 @@ def detect_key(rgb):
     """Key from the frame border: the clip must start with the character fully inside a flat key background."""
     ring = border(rgb).astype(np.float32)
     med = np.median(ring, 0)
-    r, g, b = med
-    if g - max(r, b) > 60:
-        key = "green"
-    elif min(r, b) - g > 60:
-        key = "magenta"
-    else:
-        die("the clip border is not flat magenta or green (median %s); pass --key #rrggbb" % [int(v) for v in med])
+    key = max(KEYS, key=lambda k: float(keyness(med, k)))
+    if keyness(med, key) <= 60:
+        die("the clip border is not flat magenta, green or blue (median %s); pass --key #rrggbb" % [int(v) for v in med])
     k = keyness(ring, key)
     bg = ring[k > RAMP[key][1]]
     key_rgb = tuple(float(v) for v in (np.median(bg, 0) if len(bg) else med))
     return key, key_rgb
+
+
+def clip_key(s, first):
+    """--key of a clip -> (key, its colour as measured on the border of the first frame)."""
+    key, key_rgb = parse_key(s)
+    if key == "auto":
+        return detect_key(first)
+    if key in KEYS:
+        ring = border(first).astype(np.float32)
+        bg = ring[keyness(ring, key) > RAMP[key][1]]
+        key_rgb = tuple(float(v) for v in np.median(bg, 0)) if len(bg) > 20 else KEYS[key]
+    return key, key_rgb
+
+
+# A key is wrong for a character when more than MAX_OVERLAP of its pixels look like the key (keyness of RAMP's LO or more).
+MAX_OVERLAP = 0.005
+
+
+def key_overlap(subject):
+    """Share of the character's pixels (N x 3, 0-255) that each key colour would cut into."""
+    return {k: float((keyness(subject, k) >= RAMP[k][0]).mean()) for k in KEYS}
+
+
+def choose_key(overlap):
+    """The first key colour the character does not have, else the one it has least of."""
+    return next((k for k in KEYS if overlap[k] <= MAX_OVERLAP), None) or min(overlap, key=overlap.get)
 
 
 def dilate(mask, n):
@@ -187,6 +213,9 @@ def key_frame(rgb8, key, key_rgb, lo, hi, speck):
     elif key == "green":
         s = np.clip(rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2]), 0, None) * band
         rgb[..., 1] -= s
+    elif key == "blue":
+        s = np.clip(rgb[..., 2] - np.maximum(rgb[..., 0], rgb[..., 1]), 0, None) * band
+        rgb[..., 2] -= s
     if speck > 0:
         a = remove_specks(a, speck)
     out = np.dstack([np.clip(rgb, 0, 255), a * 255.0])
@@ -415,16 +444,17 @@ def cmd_prep(a):
         print(json.dumps({"w": int(arr.shape[1]), "h": int(arr.shape[0])}))
         return
     key, key_rgb = parse_key(a.key)
-    vis = arr[arr[..., 3] > 128][:, :3] / 255.0
-    mx, mn = vis.max(1), vis.min(1)
-    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
-    hue = np.asarray(Image.fromarray((np.clip(vis, 0, 1) * 255).astype(np.uint8)[None]).convert("HSV"))[0, :, 0] * (360 / 255.0)
-    strong = (sat > 0.35) & (mx > 0.35)
-    mag = float((strong & (hue >= 270) & (hue <= 345)).mean())
-    grn = float((strong & (hue >= 75) & (hue <= 165)).mean())
-    if key == "auto":
-        key = "green" if mag > 0.01 and mag >= grn else "magenta"
-    fill = KEYS.get(key) or tuple(int(v) for v in key_rgb)
+    auto = key == "auto"
+    overlap = key_overlap(arr[arr[..., 3] > 128][:, :3])
+    if auto:
+        key = choose_key(overlap)
+    fill = KEYS.get(key) or key_rgb
+    name = key if key in KEYS else "#%02x%02x%02x" % fill
+    if auto:
+        print("prep: key %s; share of the character that has each key colour: %s" % (name, ", ".join("%s %.1f%%" % (k, v * 100) for k, v in overlap.items())), file=sys.stderr)
+    if overlap.get(key, 0) > MAX_OVERLAP:
+        print("prep: %.1f%% of the character has the key colour %s and will turn see-through%s" % (
+            overlap[key] * 100, key, ": no key colour is free, this one is in it least; look at the cut frames" if auto else "; try --key auto"), file=sys.stderr)
     W, H = (int(v) for v in a.size.lower().split("x"))
     sh, sw = arr.shape[:2]
     s = min(a.fill * H / sh, a.max_width * W / sw)
@@ -435,8 +465,8 @@ def cmd_prep(a):
     canvas = Image.new("RGB", (W, H), fill)
     canvas.paste(sub, (x, y), sub)
     canvas.save(a.out)
-    info = {"out": a.out, "key": key, "canvas": [W, H], "box": [x, y, nw, nh],
-            "subject_hue": {"magenta": round(mag, 4), "green": round(grn, 4)}}
+    info = {"out": a.out, "key": name, "canvas": [W, H], "box": [x, y, nw, nh],
+            "subject_overlap": {k: round(v, 4) for k, v in overlap.items()}}
     print(json.dumps(info))
 
 
@@ -497,13 +527,7 @@ def cmd_cut(a):
             die("ffmpeg produced no frames")
         n = len(files)
         first = np.asarray(Image.open(os.path.join(tmp, files[0])).convert("RGB"))
-        key, key_rgb = parse_key(a.key)
-        if key == "auto":
-            key, key_rgb = detect_key(first)
-        elif key in KEYS:
-            ring = border(first).astype(np.float32)
-            bg = ring[keyness(ring, key) > RAMP[key][1]]
-            key_rgb = tuple(float(v) for v in np.median(bg, 0)) if len(bg) > 20 else KEYS[key]
+        key, key_rgb = clip_key(a.key, first)
         lo, hi = a.ramp if a.ramp else RAMP[key]
         speck = int(round(a.speck * first.shape[0] * first.shape[1] / 1e6)) if a.speck else 0
         print("cut: %d frames @%g fps, key %s %s, ramp %g-%g, specks < %d px dropped" % (n, a.fps, key, [int(v) for v in key_rgb], lo, hi, speck))
@@ -559,6 +583,10 @@ def cmd_cut(a):
         return np.asarray(im)
 
     total_cost = meta_in.get("cost")
+    if isinstance(total_cost, (int, float)):
+        cost = round(total_cost / len(slots), 4)
+    else:  # a generated clip without a price: no cost at all, 0 would say it was free
+        cost = a.cost if a.cost is not None else None if "cost" in meta_in else 0
     report = {}
     for s, idx in zip(slots, picks):
         frames = [finish(keyed[i]) for i in idx]
@@ -590,7 +618,7 @@ def cmd_cut(a):
             "fps": int(a.fps) if float(a.fps).is_integer() else a.fps,
             "anchor": g.get("anchor", [0.5, 1.0]),
             "model": meta_in.get("model", a.model or "unknown") + " + chroma key and frame cut (video2frames.py)",
-            "cost": round(total_cost / len(slots), 4) if isinstance(total_cost, (int, float)) else (a.cost if a.cost is not None else 0),
+            **({"cost": cost} if cost is not None else {}),
             "note": (a.note + " " if a.note else "") + "Cut %.2f-%.2f s%s from %s%s." % (
                 idx[0] / a.fps, (idx[-1] + 1) / a.fps, " (loop by frame match)" if s["loop"] else "",
                 os.path.basename(a.clip), "; clip cost split over %d slots" % len(slots) if len(slots) > 1 and total_cost else ""),
@@ -622,9 +650,7 @@ def cmd_scan(a):
         subprocess.run(["ffmpeg", "-v", "error", "-i", a.clip, "-vf", "fps=%g,scale=160:-2" % a.fps, os.path.join(tmp, "%05d.png")], check=True)
         files = sorted(os.listdir(tmp))
         first = np.asarray(Image.open(os.path.join(tmp, files[0])).convert("RGB"))
-        key, key_rgb = parse_key(a.key)
-        if key == "auto":
-            key, key_rgb = detect_key(first)
+        key, key_rgb = clip_key(a.key, first)
         lo, hi = RAMP[key]
         sigs = [signature(key_frame(np.asarray(Image.open(os.path.join(tmp, f)).convert("RGB")), key, key_rgb, lo, hi, 0), 48) for f in files]
     finally:
@@ -638,6 +664,7 @@ def cmd_scan(a):
 
 
 def cmd_check(a):
+    key = a.key if a.key == "none" else parse_key(a.key)[0]
     frames = load_frames(a.dir)
     if not frames:
         die("no numbered frames (0001.png / .webp) in " + a.dir)
@@ -651,10 +678,10 @@ def cmd_check(a):
             loop = loop or json.load(f).get("loop") is True
     except (OSError, ValueError, AttributeError):
         pass
-    g = gates(frames, loop, a.key, a.max_drift, sib)
+    g = gates(frames, loop, key, a.max_drift, sib)
     found = studio_checks(frames, g, os.path.basename(slot_dir))
     if a.write:
-        write_checks(a.dir, found, [i for i, seen in (("seam", loop), ("halo", a.key in KEYS)) if not seen])
+        write_checks(a.dir, found, [i for i, seen in (("seam", loop), ("halo", key in KEYS)) if not seen])
     if a.json:
         print(json.dumps({**g, "checks": found}, indent=1))
     else:
@@ -675,7 +702,7 @@ def main():
     p.add_argument("image")
     p.add_argument("--out")
     p.add_argument("--measure", action="store_true", help="only print the cut-out subject size as JSON")
-    p.add_argument("--key", default="auto", help="auto (magenta, or green when the character has magenta/purple), magenta, green, #rrggbb")
+    p.add_argument("--key", default="auto", help="auto (the first of magenta, green, blue that the character does not have), magenta, green, blue or #rrggbb (cut by colour distance: no spill removal, no halo check)")
     p.add_argument("--size", default="720x1280", help="canvas WxH, use a size the video model accepts (default 720x1280)")
     p.add_argument("--fill", type=float, default=0.62, help="character height / canvas height (default 0.62)")
     p.add_argument("--max-width", type=float, default=0.8, help="character width / canvas width cap (default 0.8)")
@@ -688,8 +715,8 @@ def main():
     c.add_argument("clip")
     c.add_argument("--slot", action="append", required=True, help="NAME[=START-END][:loop] in seconds; repeat for several slots from one clip")
     c.add_argument("--fps", type=float, default=12)
-    c.add_argument("--key", default="auto", help="auto (from the clip border), magenta, green or #rrggbb")
-    c.add_argument("--ramp", type=float, nargs=2, metavar=("LO", "HI"), help="keyness ramp (default 40 110 for magenta/green)")
+    c.add_argument("--key", default="auto", help="auto (magenta, green or blue, from the clip border), magenta, green, blue or #rrggbb (cut by colour distance: no spill removal, no halo check)")
+    c.add_argument("--ramp", type=float, nargs=2, metavar=("LO", "HI"), help="keyness ramp (default 40 110 for magenta, green and blue)")
     c.add_argument("--speck", type=float, default=60, help="drop loose blobs smaller than this many px per megapixel of source (0 = keep all)")
     c.add_argument("--size", type=int, default=384, help="longest side of the output frames (default 384)")
     c.add_argument("--pad", type=int, default=6, help="px of transparent margin around the shared crop box (source px)")
@@ -716,7 +743,7 @@ def main():
     k = sub.add_parser("check", help="quality gates for an existing version folder")
     k.add_argument("dir")
     k.add_argument("--loop", action="store_true", help="the slot loops: check the seam (default: `loop` in meta.json)")
-    k.add_argument("--key", default="none", help="key the clip was made on, for the halo check: magenta or green (default none: not checked)")
+    k.add_argument("--key", default="none", help="key the clip was made on, for the halo check: magenta, green or blue (default none: not checked)")
     k.add_argument("--write", action="store_true", help="put the checks into the version's meta.json, where the studio shows them beside Approve")
     k.add_argument("--max-drift", type=float, default=4.0)
     k.add_argument("--json", action="store_true")

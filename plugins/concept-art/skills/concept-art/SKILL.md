@@ -1,7 +1,7 @@
 ---
 name: concept-art
 description: >-
-  Generate concept art for a game in AssetCrew and put it where the studio shows it for review. Concept rounds with options A/B/C for a character, enemy, prop, building, map or UI part; refine an option (r1/A into r2) from a reference image; character turnaround sheets; a clean map or a UI part. Prefixes the game's style prompt, gates the prompt against the design system, records model, cost and prompt in round.json, never overwrites. Triggers: "make 3 concept options for", "concept art", "new concept round", "refine r1/A", "turnaround sheet", "redraw the map", "vẽ concept", "3 phương án", "làm lại concept".
+  Generate concept art for a game in AssetCrew and put it where the studio shows it for review. Concept rounds with options A/B/C for a character, enemy, prop, building, map or UI part; refine an option (r1/A into r2) from a reference image; character turnaround sheets; a clean map or a UI part. Also files pictures you already have, or paint with your own image tool, as a round without an API key. Prefixes the game's style prompt, gates the prompt against the design system, records model, cost and prompt in round.json, never overwrites. Triggers: "make 3 concept options for", "concept art", "new concept round", "refine r1/A", "turnaround sheet", "redraw the map", "vẽ concept", "3 phương án", "làm lại concept".
 ---
 
 # Concept art
@@ -26,6 +26,7 @@ cd "<game repo>"
 - Always run with `--dry-run` first: it prints every full prompt, the gate result, the target folder and the estimated cost.
 - Key: `RUNWARE_API_KEY` in the environment, or saved in the studio (Settings > Plugins; read from
   `<studio data>/plugin-settings.json` when the env var is unset). Never print it or write it to a file.
+- No key? A round can also come from pictures made elsewhere: see "Your own image tool" in step 2.
 
 ## 2. Generate
 3 options for a character (one line per option; or `--n 3` for three seeds of the same prompt):
@@ -45,15 +46,32 @@ New entity: give it a kind the project has and a name (writes `entity.json`). Wi
 ```sh
 concept_art concept mossling --kind enemy --name "Mossling" --prompt "a small moss creature with a lantern-eating mouth"
 ```
-Maps / UI parts have one file per id: a new id, or `--replace` on purpose (pure edits: `--no-style`):
+Maps / UI parts have one file per id: a new id, or `--replace` on purpose (an approved one then waits for review again; pure edits: `--no-style`):
 ```sh
 concept_art map mossbridge-hollow --ref asset-studio/maps/mossbridge-hollow.webp --no-style --replace \
    --prompt "Add a second lantern post beside the bridge; keep everything else exactly as in the image"
 concept_art ui button/secondary --prompt "secondary button: dark wood plank with brass corners, no glow"
 ```
+**Your own image tool, or pictures the person already has: no key, no cost.** If your own tool list has an image generator, you can
+paint the options yourself. A tool the person pays for still counts as spending: ask first.
+1. Run the `concept` command with `--dry-run`. It prints the full styled prompt of every option and needs no key.
+2. Paint each printed prompt `[A]`, `[B]`… with your tool and save each picture outside the game folder. Give the tool the `--ref` picture too, if there is one.
+3. Run the same command with one `--from-file` per option, in the order of the letters, instead of `--dry-run`. `--model` is the
+   name of the tool that painted, as far as you know it:
+```sh
+concept_art concept wren --prompt "Wren, the Lantern Witch: young witch, patched hat" --option "hood" --option "grey braid" \
+   --from-file /tmp/wren-hood.png --from-file /tmp/wren-braid.png --model "my image tool"
+```
+The files are copied as they are (PNG, WebP or JPEG, at most 50 MB) into the next free round, with their real pixel size. A copy of a
+`--ref` picture is refused. `--prompt` is recorded with the style and framing in front, as in step 1; for a picture that was not
+made from that text leave `--prompt` out, or add `--no-style --frame none` to record only your words. Maps and UI parts have no `--from-file`.
+
 Output: `entities/<id>/concept/r<N+1>/<A|B|C>.webp` + `round.json` (`prompt`, `model`, `cost`, `note`, `time`, `refs`,
 per-option seed / cost), or `maps/<id>.webp` + sidecar `maps/<id>.meta.json` (`model`, `cost`, `prompt`, `time`, `--note`), `ui/<group>/<name>.webp`.
-Every paid call is logged in `<game>/asset-studio/costs.jsonl`, which the studio sums for its weekly spend (another file: `--cost-log <costs.jsonl>` or `ASSETCREW_COST_LOG`).
+Every paid call is logged in `<game>/asset-studio/costs.jsonl`, which the studio sums for its weekly spend (another file: `--cost-log <costs.jsonl>` or `ASSETCREW_COST_LOG`). A call without a known price is logged with `cost: null`: tell the person, because the sum leaves it out.
+
+`INCOMPLETE` (exit code 4) means that some options failed. The ones that arrived are in the round under their own letters, and every
+charge is in the log. The message names the missing options and how to continue. Never run the whole command again: that pays twice.
 
 Models (`--model`, Runware, price per 1024 px image measured 2026-12-10): `default` FLUX 3 Klein $0.0024 (good painterly
 look, edits with references ~$0.006–0.008), `fast` FLUX.2 Klein 9B $0.0013, `best` Nano Banana 2 $0.069 (strongest

@@ -34,7 +34,7 @@ Steps
 At the end, report the id and version of everything I should review, what looks doubtful, the folder with the clips, and what this job cost (its own lines in the game's asset-studio/costs.jsonl).
 ```
 
-- Fill in the four lines at the top. Paste it into the studio chat with your game open, or into your agent's terminal in the game repo. It needs [a one-time setup and a key](#before-you-start).
+- Fill in the four lines at the top. Paste it into the studio chat with your game open, or into your agent's terminal in the game repo. It needs [a one-time setup and a key](#before-you-start). Without a key, use [the other prompt](#no-api-key).
 - The agent stops three times: for your yes to the first price, for your **Approve** on a concept, and for your yes to the price of the rest. After you approve, write "go on": the agent does not notice it by itself.
 - At the end, open the character and play each animation and sound. Approve it, or press **Send back** and write what is wrong.
 
@@ -46,12 +46,14 @@ Change the names to yours. In the studio chat, type `@` and pick the asset, so t
 |---|---|
 | Concept options | Use skill concept-art: make 3 concept options for a new hero called Mossling, a small moss creature carrying a lantern. Dry run first, tell me the price and wait. |
 | Change an option | Use skill concept-art: make a new round from Mossling r1/A with a brighter lantern held high, 2 options. Dry run first, tell me the price and wait. |
+| Your own pictures, free | Use skill concept-art: file /path/to/a.png and /path/to/b.png as a new concept round for Mossling. Do not generate anything. |
 | Turnaround sheet | Use skill concept-art: make a turnaround sheet of Mossling from the approved concept, as a new round. Leave the approved option chosen. Dry run first, tell me the price and wait. |
 | Map or UI part | Use skill concept-art: draw a map of a misty marsh with a bridge, under a new id. Do not replace a file. Look up the price, tell me and wait. |
 | Idle and attack | Use skill sprite-animation: make an idle and an attack for Mossling from the approved concept, both from one clip. Keep the clip and tell me where it is. Dry run first, tell me the price and wait. |
 | Your own video, free | Use skill sprite-animation: cut /path/to/walk.mp4 into a walk loop for Thornhound, as a new version. Do not generate anything. Show me the check results. |
 | First frame for your video tool, free | Use skill sprite-animation: prepare /path/to/character.png as a 720x720 first frame on a flat background. Save it in a temp folder and tell me the path. Do not generate anything. |
 | Fix a loop jump or a colour rim, free | Use skill sprite-animation: the walk of Mossling has a pink rim. Try a new cut from the clip you kept, as a new version. No new clip. If the old clip is gone, tell me. |
+| Frames from another tool, free | Use skill assetcrew: import /path/to/output as new versions of Mossling. Do not generate anything. The full message is [below](#bring-output-from-another-generator). |
 | Sound effect | Use skill game-audio: make 4 takes of a soft footstep on wet leaves for Mossling, about 1 second. Dry run first, tell me the price and wait. |
 | Music loop | Use skill game-audio: make 2 takes of a gentle forest theme at night with flute, fiddle and harp, no drum kit, no synths. Dry run first, tell me the price and wait. |
 | Voice line | Use skill game-audio: make 2 takes of Bramble saying "Hold the line, friends!", deep and warm. Dry run first, tell me the price and wait. |
@@ -63,8 +65,8 @@ The skills tell the agent to write new versions, except for maps and UI parts, w
 
 ## Contents
 
-- With your agent: [the prompt for a whole character](#making-assets-with-the-bundled-skills), [short messages](#ask-your-agent), [what happens in a whole character](#a-whole-character-start-to-finish)
-- Set up: [before you start](#before-you-start), [keys](#keys), [cost and budget](#cost-and-budget)
+- With your agent: [the prompt for a whole character](#making-assets-with-the-bundled-skills), [short messages](#ask-your-agent), [what happens in a whole character](#a-whole-character-start-to-finish), [output from another generator](#bring-output-from-another-generator)
+- Set up: [before you start](#before-you-start), [no API key](#no-api-key), [keys](#keys), [cost and budget](#cost-and-budget)
 - Your part: [what to look at](#what-to-look-at), [compare with the concept](#compare-with-the-concept), [common faults and what to write](#common-faults-and-what-to-write)
 - [Run the scripts yourself](#run-the-scripts-yourself): [concept art](#concept-art), [sprite animation](#sprite-animation), [walk](#a-walk-from-the-turnaround-sheet), [your own mp4](#your-own-mp4-for-free), [sound](#sound-music-and-voice)
 
@@ -84,6 +86,23 @@ Everything after the concept follows the picture you approved. Approve it before
 
 Heroes in Lanternwood have only Idle and Attack in `project.yaml`, so the walk shows a **custom** badge. You can review and export it like the others. Only what you approved can go into the game: [exporting.md](exporting.md).
 
+## Bring output from another generator
+
+You can make sprites with any tool and still review them here. Your agent copies the finished frames into the game as new versions, for free. Start it in the game folder and change the path and the id:
+
+```text
+Use skill assetcrew. Import /path/to/output into AssetCrew as new versions of mossling.
+Do not generate anything, and do not change the output folder.
+Follow "Bring output from another generator" in docs/sync.md.
+First tell me which take becomes which slot and version, with the number of frames and the fps, and wait.
+Then write the files, run `assetcrew lint` and tell me what to review.
+```
+
+- `docs/sync.md` is in the AssetCrew folder. `assetcrew project which` prints where, so the agent finds it.
+- What the other tool calls approved still waits for your **Approve**.
+- When you play an animation, look at the speed and at the feet. Those two go wrong most often in a conversion.
+- For a video instead of frames, see [your own mp4](#your-own-mp4-for-free).
+
 ## Before you start
 
 Do this once:
@@ -97,9 +116,9 @@ If a program is missing, ask your agent: "Check what the skills concept-art, spr
 
 | Skill | Makes | Needs on your computer | Paid |
 |---|---|---|---|
-| `concept-art` | concept rounds, turnaround sheets, maps, UI parts | Python 3.9+ | yes |
+| `concept-art` | concept rounds, turnaround sheets, maps, UI parts | Python 3.9+ | yes, except pictures you bring |
 | `sprite-animation` | transparent animation frames | Python 3.9+ with `numpy` and `pillow`, `ffmpeg`, Node 22+ | the clip, not the cutting |
-| `game-audio` | sound effects, music loops, voice lines | Python 3.9+, `ffmpeg` and `ffprobe` with libopus | yes |
+| `game-audio` | sound effects, music loops, voice lines | Python 3.9+, `ffmpeg` and `ffprobe` with libopus | yes, except recordings you bring |
 | `concept-match` | a list of differences between an animation and its concept | Python 3.9+ with `numpy` and `pillow` | no |
 
 The two Python packages come with `python3 -m pip install numpy pillow`.
@@ -107,6 +126,39 @@ The two Python packages come with `python3 -m pip install numpy pillow`.
 The files go into the game folder, as a new round or version. The concept, animation and sound scripts do not overwrite an earlier one. A new item shows as **Pending review**. A new version of an item you approved before stands beside it: the item reads **Pending review** again, and the approved one still ships until you choose or approve another.
 
 If you practise on Lanternwood, the new files land in your clone. `git status` lists them, and you can delete them when you are done.
+
+## No API key
+
+The skills also take pictures, clips and sounds made somewhere else. Filing, cutting and converting them runs on your computer, needs no key and costs nothing in AssetCrew.
+
+| You want | Without a key | What you still need |
+|---|---|---|
+| Concept options | your agent paints with its own image tool, or you bring pictures; `concept-art` files them with `--from-file` | an agent that can make images, or any image app, or your own drawing |
+| Animation | you bring a video clip; `sprite-animation` cuts it into transparent frames | a video tool that makes a clip from a picture. Nothing in AssetCrew makes a clip without a key. |
+| Sound, music, voice | you bring recordings; `game-audio` trims and converts them with `--from-file` | a recording, or any sound tool. Nothing in AssetCrew makes a new sound without a key. |
+
+Not every agent can make images, and a tool you use elsewhere may have its own price or limits. Ask your agent first. Maps and UI parts have no `--from-file`: put the picture at its path in the game folder ([sync.md](../sync.md)).
+
+```text
+Make a new character for my game without an API key, with the skills concept-art, sprite-animation and game-audio.
+
+Game folder: /path/to/my-game
+AssetCrew folder: /path/to/assetcrew
+Idea: <one line, for example: a small moss creature carrying a lantern>
+
+Rules
+- Read the three skills and the assetcrew skill first. If you do not have them, they are in the AssetCrew folder: skills/assetcrew/SKILL.md and plugins/<skill>/skills/<skill>/SKILL.md.
+- Make no paid call. Run concept-art only with --dry-run or --from-file, game-audio only with --from-file, and never run animate.mjs. The only image generator you may use is one in your own tool list, and only after I say yes to it.
+- Never overwrite a file. Every result is a new round or version. Never approve anything: that is my part.
+
+1. Tell me whether you have an image tool of your own, what it may cost me, and which programs the skills need that are missing here. Tell me the id, name and kind you will use. Wait for my yes.
+2. Dry-run one concept round with 3 different options. If you have an image tool, paint each printed prompt with it. If not, give me the prompts, and I will make the pictures in another app and tell you the paths. File them as one round with --from-file and tell me what to review. STOP.
+3. When I tell you to go on, use the option I approved (assetcrew approved --type concept). Prepare it as a first frame for my video tool with video2frames.py prep, and write me a prompt for an idle clip with a still camera and a flat background. STOP.
+4. When I give you the path of my clip, cut it into a loop as a new idle version. Look at the frames and tell me what looks doubtful.
+5. When I give you the paths of my recordings, file each one with game-audio --from-file.
+
+If I have no clip or no recording, leave that part out and say so. Do not invent a replacement.
+```
 
 ## Keys
 
@@ -153,7 +205,7 @@ The spending limit in the prompt is an instruction to the agent, not a lock. For
 
 Add `--dry-run` to any generating command. It prints the prompt and the model, does not call the paid API and needs no key. It also prints an estimated price for the models in the README tables. For maps, UI parts, OpenAI and Gemini it prints no price, so look that up first. With a reference image the real price is higher than the estimate. The messages above ask your agent for this.
 
-Every paid call adds a line to a cost log, by default `asset-studio/costs.jsonl` in the game folder. The **Overview** page adds up the current week, Monday to Sunday, under **Spent this week**. The box appears once something was spent, and the figure can be a few minutes old.
+Every paid call adds a line to a cost log, by default `asset-studio/costs.jsonl` in the game folder. When the provider gives no price for an image or a sound, the line says `null` and the sum leaves it out. The **Overview** page adds up the current week, Monday to Sunday, under **Spent this week**. The box appears once something was spent, and the figure can be a few minutes old.
 
 To see your spending against a weekly limit, start the studio with `ASSETCREW_WEEK_BUDGET=20 pnpm start`. It only shows the limit and does not stop a paid call: [settings-and-help.md](settings-and-help.md#show-what-you-spend-per-week).
 
@@ -226,6 +278,17 @@ Read the printed prompts, then run it again without `--dry-run`.
 
 What lands in the studio: a new round, `asset-studio/entities/mossling/concept/r1/`, with `A.webp`, `B.webp`, `C.webp` and a `round.json` that records the prompt, model and cost.
 
+Pictures you already have become a round in the same way, with no key and no cost. Give one `--from-file` per option, in the order A, B, C:
+
+```sh
+python3 plugins/concept-art/scripts/concept_art.py concept mossling --root examples/lanternwood \
+  --kind hero --name "Mossling" --from-file round.png --from-file thin.png --model "my paint app"
+```
+
+PNG, WebP and JPEG work, and the files are copied unchanged. `--model` is only the name you want recorded. `--prompt` is optional here.
+
+If some options of a paid round fail, the others are still saved. The script names the missing ones and says how to continue, so you do not pay twice.
+
 Change an option you like. Name it as the reference. The result is a new round, and the old one stays:
 
 ```sh
@@ -239,7 +302,7 @@ Maps and UI parts use `map <id>` and `ui <group>/<name>` instead of `concept <id
 
 ### Sprite animation
 
-The script turns one picture into a short video on a flat magenta or green background, then cuts out the character and saves transparent frames.
+The script turns one picture into a short video on a flat magenta, green or blue background, then cuts out the character and saves transparent frames.
 
 First the clip. The picture must exist, also for a dry run. To try the command before you have a Mossling, use the demo's `examples/lanternwood/asset-studio/entities/wren/concept/r2/B.webp`.
 
@@ -257,6 +320,7 @@ node plugins/sprite-animation/scripts/animate.mjs \
 - `--x 0.4` puts the character left of centre, which leaves room for the swing.
 - `--remove-bg` cuts the character out first. Leave it out for a picture that is already transparent.
 - `--entity-dir` tells the script which game to log the cost in. Without it, the cost goes to a file in `.scratch/mossling` and the **Overview** does not count it.
+- The connection dropped, or the download failed? `node plugins/sprite-animation/scripts/animate.mjs --resume .scratch/mossling` gets the clip you already paid for. It never sends the job again. Starting over costs a new clip.
 - The clip is `.scratch/mossling/clip.mp4`. Watch it before you cut. Nothing has reached the studio yet.
 
 Then find where the action starts, and cut:
@@ -308,7 +372,7 @@ Any video tool works. The cutting runs on your computer and needs no key.
 
 The script prints each check with `ok` or `FAIL` and writes the version either way. `FAIL` means "look here", not "rejected".
 
-The background must be one flat colour the character does not use. The scripts choose between magenta and green. A character with both pink and green needs another one, for example `--key '#0000ff'` on both `prep` and `cut`.
+The background must be one flat colour the character does not use. The scripts take the first of magenta, green and blue that the character does not have. To choose yourself, pass for example `--key blue`.
 
 ### Sound, music and voice
 

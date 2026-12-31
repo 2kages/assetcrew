@@ -3,7 +3,7 @@
 ## Requirements
 
 - Python 3.9+. No packages: standard library only.
-- One API key, in the environment, or saved in the studio (Settings > Plugins, read from `plugin-settings.json` in the studio data
+- To generate: one API key (none for `--from-file`), in the environment, or saved in the studio (Settings > Plugins, read from `plugin-settings.json` in the studio data
   folder: `ASSETCREW_DATA`, default `.data/`):
   - `RUNWARE_API_KEY` (https://runware.ai): the default provider and the only one tested live.
   - `OPENAI_API_KEY` for `--provider openai`: **untested live**.
@@ -18,6 +18,7 @@ AssetCrew plugin: generate concept art for a game and land it where the studio s
 - **Concept rounds**: N options (A, B, C…) for an entity (character, enemy, prop, building, map, UI part), one line of
   variation per option, or N seeds of one prompt.
 - **Refine**: use an option (`r1/A`) or any image as reference; the new round keeps its design and changes what you ask.
+- **Pictures you already have**: `--from-file` files them as the options of a new round, without a provider, a key or a cost.
 - **Turnaround sheets**: one character drawn front, three-quarter, side and back on one sheet.
 - **Maps and UI parts**: `maps/<id>.webp` (+ sidecar `maps/<id>.meta.json` with model, cost, prompt), `ui/<group>/<name>.webp` (one file per id; replacing needs `--replace`).
 - **The game's style**: the design system's style prompt (`GET /api/p/<pid>/design`, else
@@ -41,6 +42,7 @@ concept_art concept fennick --prompt "Fennick, the fox archer: leaf-cloak ranger
    --option "hood up, moss scarf" --option "hood down, lantern on the bow tip" --option "old fox, bark eyepatch" --dry-run
 concept_art concept fennick --prompt "Fennick drawing an arrow, focused" --ref r1/B --n 2
 concept_art concept fennick --prompt "Fennick, the fox archer" --turnaround --n 1 --ref r2/A
+concept_art concept fennick --from-file hood.png --from-file scarf.png --prompt "Fennick, the fox archer" --model "my paint app"
 concept_art map gloam-marsh-night --prompt "a misty marsh at night, a winding boardwalk lane, 10 round build spots" --size 1920x1080
 concept_art sheet fennick --out /tmp/fennick.jpg
 ```
@@ -50,6 +52,13 @@ function (bash and zsh); define it again in every new shell. Outside the game fo
 
 `--kind` and `--name` go with a new entity. The kind must be one the project has for entities (not a map, UI or audio kind): the script stops before it sends or writes
 anything and names them. A project that declares no kinds takes a new one. The framing text comes from the kind; `--frame` picks another.
+
+`--from-file` (only for `concept`, repeatable, one per option in order) takes PNG, WebP or JPEG files up to 50 MB and copies them unchanged. It refuses the same
+picture twice, or a copy of a `--ref`. `round.json` gets `provider: "local-file"`, cost 0, the real pixel size, the `--model` name you
+give and the `--prompt`, if any, with the game's style in front (`--no-style --frame none` records only your words). It never holds the path of the source file.
+
+When some options of a round fail, the others are still written, under their own letters. The script then names the missing ones,
+says how to continue and exits with code 4.
 
 Common options: `--root <game repo>`, `--project <id>`, `--server <url>` (default `http://127.0.0.1:8790`, or
 `ASSETCREW_URL`), `--provider runware|openai|gemini`, `--model <preset or id>`, `--size WxH`, `--seed N`, `--dry-run`,
@@ -85,7 +94,8 @@ If one fails, the error message from the API is printed as is.
 
 ## Cost log
 
-Every paid call appends `{at, model, cost, out}` to `<game>/asset-studio/costs.jsonl`. The studio sums every `costs*.jsonl` under
+Every paid call appends `{at, model, cost, out}` to `<game>/asset-studio/costs.jsonl`, also when its picture did not arrive. `cost` is
+`null` when the provider gave no price; the weekly sum leaves such a line out. The studio sums every `costs*.jsonl` under
 the game folder for the weekly spend on its overview. `--cost-log` or `ASSETCREW_COST_LOG` picks another file; outside the game
 folder the studio does not count it. Commit the log or add it to the game's `.gitignore`, as you prefer.
 

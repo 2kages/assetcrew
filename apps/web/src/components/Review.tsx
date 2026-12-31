@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useT } from "../i18n";
 import type { RedoInfo, ReviewState } from "../types";
 
-/** Review controls shared by animation slots, concepts, audio and UI items: approve or send back what is on screen, and the redo loop (docs/contract.md "Notes and redo"). */
+/** Review controls shared by animation slots, concepts, audio, maps and UI items: approve or send back what is on screen, and the redo loop (docs/contract.md "Notes and redo"). */
 
 /** Files and revision of the version, option or take on screen, as the API gave them. */
 export const onScreen = (x: { path?: string; files?: string[]; rev?: string } | undefined): { files?: string[]; rev?: string } => (x ? { files: x.files ?? (x.path ? [x.path] : []), rev: x.rev } : {});

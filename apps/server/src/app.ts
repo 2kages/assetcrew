@@ -142,6 +142,7 @@ export function createApp(projects: Projects = loadProjects(), chat: ChatBackend
   /** Approved picks with absolute paths: what a game imports (docs/sync.md). Read-only. */
   p.get("/approved", (c) => c.json(approvedManifest(st(c.req.param("pid")!))));
   p.get("/maps", (c) => c.json(st(c.req.param("pid")!).maps()));
+  p.post("/maps/:id{.+}/status", async (c) => c.json(st(c.req.param("pid")!).mapStatus(c.req.param("id")!, await body(c)))); // decoded already: a file name may hold a "%"
   p.post("/ui/:id{.+}/status", async (c) => c.json(st(c.req.param("pid")!).uiStatus(decodeURIComponent(c.req.param("id")!), await body(c))));
   p.get("/ui", (c) => c.json(st(c.req.param("pid")!).ui()));
   p.get("/design", (c) => c.json(st(c.req.param("pid")!).design()));

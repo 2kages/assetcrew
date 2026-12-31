@@ -3,13 +3,14 @@ import type {
   DsItem, OrgApplyResult, OrgDomain, OrgLint, OrgOp, OrgSuggestion, Shown, UiComponent,
 } from "../../../packages/schema/src/index.ts";
 import { kebab, lintDomain, lintOk, orgConfig, suggest, type OrgEntry, type SuggestItem } from "./organize.ts";
+import { metaWarnings } from "./meta.ts";
 import type { Decision } from "../../../packages/schema/src/redo.ts";
 import { HttpError, type Studio } from "./studio.ts";
 
 /**
  * Organisation routes (docs/organize.md, docs/contract.md):
  *   GET  /org/suggest?domain=  auto-classifier suggestions (never applied by themselves)
- *   GET  /org/lint             unclassified items, look-alike duplicates, id problems, sounds without a description
+ *   GET  /org/lint             unclassified items, look-alike duplicates, id problems, sounds without a description, metadata values that cannot be meant
  *   GET  /org/catalog          the effective classification in catalog-file shape (what an agent writes into the game repo)
  *   POST /org/apply {ops}      bulk changes in one overlay write and one event
  */
@@ -48,7 +49,8 @@ export function orgLint(s: Studio): OrgLint {
   // a sound cannot be seen: one with something to play needs a line that says what it is for
   if (domains.audio) domains.audio.undescribed = s.audio().filter((a) => !a.archived && a.takes.length && !a.description).map((a) => a.id);
   const ok = Object.values(domains).every((x) => lintOk(x!));
-  return { project: s.cfg.id, ok, domains };
+  const metadata = metaWarnings(s.cfg);
+  return { project: s.cfg.id, ok, domains, ...(metadata.length ? { metadata } : {}) };
 }
 
 /** Effective classification in the catalog file's shape. `studioOnly`: only what was decided in the studio (what is not in the game repo yet). */

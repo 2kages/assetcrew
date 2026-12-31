@@ -205,6 +205,11 @@
    "note": "Reads as an egg at 48 px. Needs facets and a cooler blue."
   }
  },
+ "maps": {
+  "mossbridge-hollow": {
+   "state": "approved"
+  }
+ },
  "design": {
   "style": {
    "state": "approved"

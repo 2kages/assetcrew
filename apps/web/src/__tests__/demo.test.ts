@@ -38,7 +38,7 @@ describe("online demo", () => {
     // what the server refuses is marked: a rule both sides lost must not pass as "same"
     const refused = (...w: [string, string, unknown?]) => { no.add(w); return w; }; const no = new Set<unknown>();
     // what the page shows of a version: an approval sends it back
-    const { details, audio, ui } = snap.projects[0];
+    const { details, audio, ui, maps } = snap.projects[0];
     const files = (id: string, cand?: string) => uiOnScreen(ui.components.find((c) => c.id === id)!, cand);
     const slot = (id: string, s: string, v: string) => onScreen(details[id].slots.find((x) => x.id === s)!.versions.find((x) => x.id === v));
     const option = (id: string, ref: string) => onScreen(conceptRef(details[id].concept.rounds, ref)!.option); const take = (id: string, ref: string) => { const a = audio.find((x) => x.id === id)!; return onScreen(a.takes[audioPickIds(a).indexOf(ref)]); };
@@ -80,6 +80,15 @@ describe("online demo", () => {
       refused("POST", `${P}/ui/${encodeURIComponent("icon/wave")}/status`, { state: "approved", note: "from a page loaded before" }),
       org({ op: "pick", id: "icon/moonstone", candidate: "original" }), // back to review
       ["POST", `${P}/design/layout/status`, { state: "approved" }],
+      ["POST", `${P}/maps/gloam-marsh/status`, { state: "redo", note: "darker water", ...onScreen(maps.find((m) => m.id === "gloam-marsh")) }],
+      ["POST", `${P}/maps/gloam-marsh/status`, { state: "redo", addNote: "no bridge" }],
+      refused("POST", `${P}/maps/gloam-marsh/status`, { state: "approved" }), // the file is not named
+      refused("POST", `${P}/maps/gloam-marsh/status`, { state: "redo", rev: "older" }),
+      refused("POST", `${P}/maps/gloam-marsh/status`, { state: "redo", version: "v02" }),
+      ["POST", `${P}/maps/gloam-marsh/status`, { state: "approved", ...onScreen(maps.find((m) => m.id === "gloam-marsh")) }],
+      ["POST", `${P}/maps/gloam-marsh/status`, { note: "lanterns are right" }],
+      ["POST", `${P}/maps/mossbridge-hollow/status`, { state: "pending" }],
+      refused("POST", `${P}/maps/nowhere/status`, { state: "pending" }),
       refused("POST", `${P}/audio/gloam-death/status`, { state: "approved" }), // no take chosen
       ["POST", `${P}/audio/gloam-death/status`, { state: "approved", pick: "v01:A", ...take("gloam-death", "v01:A") }],
       ["POST", `${P}/audio/gloam-death/status`, { note: "short" }],

@@ -16,12 +16,12 @@ Needs: python3 (3.9+), ffmpeg + ffprobe (with libopus), RUNWARE_API_KEY for gene
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import math
 import os
 import re
 import shutil
-import socket
 import sys
 import tempfile
 import time
@@ -63,6 +63,10 @@ ACE_NEG = "vocals, singing, lyrics, choir, speech, fade in, fade out, silence, l
 
 
 # ------------------------------------------------------------------------------------------------------------- Runware
+# what a broken connection or a cut-off answer raises; the request may have arrived
+NET_ERRORS = (OSError, http.client.HTTPException, ValueError)
+
+
 def _rw(tasks: list[dict], key: str, timeout: float = 120) -> dict:
     req = urllib.request.Request("https://api.runware.ai/v1", json.dumps(tasks).encode(),
                                  {"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
@@ -70,6 +74,9 @@ def _rw(tasks: list[dict], key: str, timeout: float = 120) -> dict:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
+        # a gateway error says nothing about the task, nor does a poll that is turned away for coming too often
+        if e.code >= 500 or (e.code == 429 and tasks[0]["taskType"] == "getResponse"):
+            raise ConnectionError(f"HTTP {e.code}")
         try:
             return json.loads(e.read() or b"{}")
         except ValueError:
@@ -77,7 +84,8 @@ def _rw(tasks: list[dict], key: str, timeout: float = 120) -> dict:
 
 
 def runware_audio(task: dict, n: int, max_wait: float = 900) -> list[dict]:
-    """Submit once (async), then poll. Never resubmit with a new task id: that can be billed twice."""
+    """Submit once (async), then poll. Never resubmit with a new task id: that can be billed twice. Returns the finished
+    takes ({url, cost, seed, taskUUID}); a take that ends in an error does not lose the others."""
     key = os.environ.get("RUNWARE_API_KEY", "").strip()
     if not key:
         die("set RUNWARE_API_KEY in the environment (or in AssetCrew: Settings > Plugins)")
@@ -88,44 +96,64 @@ def runware_audio(task: dict, n: int, max_wait: float = 900) -> list[dict]:
         if res.get("errors"):
             e = res["errors"][0]
             die(f"Runware: {e.get('message')} ({e.get('parameter', '')}) {e.get('documentation', '')}")
-    except (TimeoutError, socket.timeout) as e:  # the task may still have been accepted: poll for it
-        print(f"submit: {e}; polling for the result anyway", file=sys.stderr)
-    except OSError as e:  # connection refused, DNS…: nothing was sent
+    except urllib.error.URLError as e:  # connection refused, DNS…: nothing was sent
         die(f"could not reach Runware: {e}")
+    except NET_ERRORS as e:  # the task may still have been accepted: poll for it
+        print(f"submit: {e}; polling for the result anyway", file=sys.stderr)
     got: dict[str, dict] = {}
-    t0 = time.time()
+    failed, said = 0, set()
+    t0 = news = time.time()
     while len(got) < n:
         time.sleep(4)
-        try:
-            res = _rw([{"taskType": "getResponse", "taskUUID": task["taskUUID"]}], key, timeout=60)
-        except OSError as e:
-            print(f"poll: {e}", file=sys.stderr); continue
-        for e in res.get("errors") or []:
-            if "processing" not in str(e.get("message", "")).lower():
-                die(f"Runware: {e.get('message')} (task {task['taskUUID']})")
-        for d in res.get("data") or []:
-            if d.get("status") == "error":
-                die(f"Runware: {json.dumps(d)[:400]}")
-            if d.get("audioURL"):
-                got[d.get("audioUUID") or d["audioURL"]] = d
         if time.time() - t0 > max_wait:
             if got:
                 break
             die(f"no result after {max_wait:.0f} s (task {task['taskUUID']}); it may still finish: check my.runware.ai")
-    out = []
-    for d in got.values():
-        data = b""
-        for i in range(6):
-            try:
-                with urllib.request.urlopen(d["audioURL"], timeout=300) as u:
-                    data = u.read()
-                break
-            except OSError:
+        try:
+            res = _rw([{"taskType": "getResponse", "taskUUID": task["taskUUID"]}], key, timeout=60)
+        except NET_ERRORS as e:
+            print(f"poll: {e}", file=sys.stderr); continue
+        errors = [e for e in res.get("errors") or [] if "processing" not in str(e.get("message", "")).lower()]
+        waiting = len(errors) < len(res.get("errors") or [])
+        bad = []
+        for d in res.get("data") or []:
+            if d.get("status") == "error":
+                bad.append(d)
+            elif d.get("audioURL"):
+                k = d.get("audioUUID") or d["audioURL"]
+                if k not in got:
+                    news = time.time()
+                got[k] = d
+            else:
+                waiting = True
+        for text in [str(e.get("message")) for e in errors] + [json.dumps(d)[:400] for d in bad]:
+            if text not in said:
+                said.add(text); print(f"Runware: {text} (task {task['taskUUID']})", file=sys.stderr)
+        # one error can stand for several takes: stop when this answer accounts for all takes, or when nothing new came
+        # for a minute after an error
+        now_failed = max(len(errors), len(bad))
+        if now_failed > failed:
+            failed = now_failed; news = time.time()
+        if failed and not waiting and ((now_failed and len(got) + now_failed >= n) or time.time() - news > 60):
+            break
+    if not got:
+        die("no take was made, see the error above")
+    if len(got) < n:
+        print(f"{len(got)} of {n} takes came back; going on with those", file=sys.stderr)
+    return [{"url": d["audioURL"], "cost": d.get("cost"), "seed": d.get("seed"), "taskUUID": task["taskUUID"]} for d in got.values()]
+
+
+def download(url: str) -> bytes:
+    """The file behind `url`, or b"" after several tries."""
+    for i in range(6):
+        try:
+            with urllib.request.urlopen(url, timeout=300) as u:
+                return u.read()
+        except NET_ERRORS as e:
+            print(f"download: {e}", file=sys.stderr)
+            if i < 5:
                 time.sleep(5 * (i + 1))
-        if not data:
-            print(f"download failed for {d['audioURL']} (paid {d.get('cost')})", file=sys.stderr); continue
-        out.append({"data": data, "cost": d.get("cost"), "seed": d.get("seed"), "taskUUID": task["taskUUID"]})
-    return out
+    return b""
 
 
 # ---------------------------------------------------------------------------------------------------------------- gate
@@ -267,23 +295,30 @@ def cmd_generate(kind: str, a, proj: studio.Project):
             die("set RUNWARE_API_KEY in the environment (or in AssetCrew: Settings > Plugins)")
         raw_dir = Path(a.raw_dir or Path(tempfile.gettempdir()) / "game-audio" / f"{a.id}-{time.strftime('%Y%m%d-%H%M%S')}")
         res = runware_audio(task, n)
+        # a paid take is logged before its download, which can fail
+        for k, r in zip(keys, res):
+            studio.log_cost(studio.cost_log_path(a.cost_log, proj), m["air"], r["cost"], f"{proj.rel(base)}/v{vn:02d}/{k}.ogg")
         raw_dir.mkdir(parents=True, exist_ok=True)
         raws = []
-        for i, r in enumerate(res):
-            p = raw_dir / f"{keys[i]}.wav"; p.write_bytes(r["data"])
+        for k, r in zip(keys, res):
+            data = download(r["url"])
+            if not data:
+                print(f"take {k}: paid ({'unknown cost' if r['cost'] is None else '$%s' % r['cost']}, logged) but the download failed. "
+                      f"Fetch it later and pass it with --from-file: {r['url']}", file=sys.stderr); continue
+            p = raw_dir / f"{k}.wav"; p.write_bytes(data)
             prov = {"model": f"{m['label']} ({m['air']}) on Runware", "cost": r["cost"], "seed": r["seed"], "prompt": prompt,
                     "taskUUID": r["taskUUID"], "time": studio.now_iso()}
             p.with_suffix(".json").write_text(json.dumps(prov, indent=1, ensure_ascii=False) + "\n", "utf-8")
-            raws.append({"path": p, **prov})
-            studio.log_cost(studio.cost_log_path(a.cost_log, proj), m["air"], r["cost"], f"{proj.rel(base)}/v{vn:02d}/{keys[i]}.ogg")
-        print(f"raw takes kept in {raw_dir} (re-cut them for free with --from-file)")
+            raws.append({"key": k, "path": p, **prov})
+        if raws:
+            print(f"raw takes kept in {raw_dir} (re-cut them for free with --from-file)")
     if not raws:
         die("no takes came back")
     base.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix=f".v{vn:02d}-", dir=base))  # same folder, so the rename below is atomic
     takes = {}
     try:
-        for k, r in zip(keys, raws):
+        for k, r in ((r.get("key") or keys[i], r) for i, r in enumerate(raws)):
             try:
                 info = process_take(kind, r["path"], work / f"{k}.ogg", work, a)
             except dsp.DspError as e:
@@ -295,7 +330,8 @@ def cmd_generate(kind: str, a, proj: studio.Project):
                 tmpf.unlink()
         if not takes:
             die("no take survived processing")
-        total = round(sum(float(r["cost"] or 0) for r in raws), 6)
+        known = [float(r["cost"]) for r in raws if r["cost"] is not None]
+        total = round(sum(known), 6) if known else None
         models = list(dict.fromkeys(r.get("model") or "local file" for r in raws)) if files else [f"{m['label']} ({m['air']}) on Runware"]
         prompts = list(dict.fromkeys(r["prompt"] for r in raws if r.get("prompt"))) if files else []
         meta = {"model": " + ".join(models), "cost": total, "prompt": prompt or (prompts[0] if len(prompts) == 1 else None), "note": a.note or None, "time": studio.now_iso(), "kind": kind,
@@ -316,7 +352,7 @@ def cmd_generate(kind: str, a, proj: studio.Project):
     finally:
         if work.exists():
             shutil.rmtree(work, ignore_errors=True)
-    print(f"\nwrote {proj.rel(out_dir)} (${total:.4f})")
+    print(f"\nwrote {proj.rel(out_dir)} ({'cost unknown' if total is None else f'${total:.4f}'})")
     for k, t in takes.items():
         seam = t.get("seam")
         print(f"  {k}.ogg  {t['seconds']} s  {t['bytes'] // 1024} KB" + (f"  {t['lufs']} LUFS  {t['truePeak']} dBTP" if "lufs" in t else "")

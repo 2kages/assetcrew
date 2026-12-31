@@ -180,7 +180,7 @@ $ assetcrew approved
 concept  bramble             r2/A          asset-studio/entities/bramble/concept/r2/A.webp
 anim     bramble/idle        v01           asset-studio/entities/bramble/anim/idle/v01/ (29 files)
 …
-21 approved in /path/to/assetcrew/examples/lanternwood · not approved: concept 3, anim 6, audio 6, ui 5
+22 approved in /path/to/assetcrew/examples/lanternwood · not approved: concept 3, anim 6, audio 6, ui 5, map 1
 ```
 
 The command copies nothing. Your game's own import script reads `assetcrew approved --json`, which has absolute file paths: [exporting.md](exporting.md).
@@ -193,7 +193,7 @@ The skill tells the agent these rules. They are instructions, not a lock, so kee
 - Overwrite a round or version. You could no longer compare the two. If the item was approved, it loses its approval and waits for you again. The one change allowed in an existing version is adding `checks`.
 - Mark a sent-back item as done. The new version is the answer. The note stays until you approve.
 - Edit `overlay.json`. It holds your review state, and the running studio overwrites the whole file.
-- Import files that are not in `assetcrew approved`. Maps and 3D models have no approval in the studio and are never in that list, so tell the agent which of them to import.
+- Import files that are not in `assetcrew approved`. 3D models have no approval in the studio and are never in that list, so tell the agent which of them to import.
 
 The studio itself does not write into your game repo. Every new file there comes from an agent, a script or you.
 
@@ -274,6 +274,6 @@ ui: 8 items · 6 classified · 2 unclassified · 1 with merged candidates/states
 Fix: accept the suggestions in the studio Inbox, or write category / feature (sounds: also description) into the catalog (docs/organize.md).
 ```
 
-The exit code is 3 when something is unclassified, looks like a duplicate, has a bad id or is a sound without a description. That is not a crash. See [organize.md](../organize.md).
+The exit code is 3 when something is unclassified, looks like a duplicate, has a bad id or is a sound without a description. That is not a crash. `lint` also warns about metadata with values that cannot be meant, such as an anchor in pixels; a warning does not change the exit code. See [organize.md](../organize.md).
 
 `assetcrew --help` lists the rest. `assetcrew tool ls` lists the tools of your plugins, and `assetcrew tool run` runs one: [exporting.md](exporting.md#tools-for-one-asset).

@@ -36,6 +36,8 @@ ASSETCREW_DATA=$(mktemp -d) PORT=8931 pnpm start
 
 `apps/server` and `apps/web` each have their own lockfile. Add a dependency with `pnpm -C apps/server add <name>` or `pnpm -C apps/web add <name>`.
 
+The web build lists the license text of every package in the bundle in `THIRD_PARTY_LICENSES.txt`. It warns when a package has no text, and `pnpm build:npm` stops. `apps/web/licenses.ts` says where a text for a library copied into another package goes.
+
 ## Tests
 
 ```sh

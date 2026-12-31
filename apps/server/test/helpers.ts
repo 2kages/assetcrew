@@ -21,10 +21,11 @@ export async function asPage(get: (path: string) => Promise<any>, path: string, 
     }));
     return { ...body, ops };
   }
-  const [, area, id, sub] = /^\/(entities|audio|ui)\/(.+)\/(status)$/.exec(path) ?? [];
+  const [, area, id, sub] = /^\/(entities|audio|ui|maps)\/(.+)\/(status)$/.exec(path) ?? [];
   if (!sub || body?.state !== "approved" || "rev" in body) return body;
   const name = decodeURIComponent(id); let x: { it: any; now?: OnScreen } | undefined;
   if (area === "ui") x = await ui(name, body.version);
+  else if (area === "maps") { const m = (await get("/maps")).find((y: any) => y.id === name); x = m && { it: m, now: { files: m.files, rev: m.rev } }; }
   else if (area === "audio") x = await audio(name, body.pick || body.version);
   else {
     const d = await get(`/entities/${id}`); if (!d?.slots) return body;

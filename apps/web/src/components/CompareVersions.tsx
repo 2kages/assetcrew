@@ -3,7 +3,8 @@ import { useT } from "../i18n";
 import type { VersionInfo } from "../types";
 import { Modal } from "./common";
 import { contain, isSolid, matchSubject, mixAlpha, subjectBox, type Box } from "./overlay";
-import { Viewer, ViewTools, type Bg } from "./Viewer";
+import { anchorOf, frameAt, loops, neighbours, PAUSE, shownWidth, type View } from "./player";
+import { FrameCanvas, PlayBar, useView, Viewer, ViewTools } from "./Viewer";
 
 export const comparable = (versions: VersionInfo[]) => versions.filter((v) => v.media.urls.length > 0);
 /** Frames and still images (one frame) play on the shared clock. A video or a 3D model keeps its own controls. */
@@ -17,23 +18,7 @@ export function comparePair(ids: string[], pick: string | undefined, shown: stri
   return ids.indexOf(other) < at ? [other, right] : [right, other];
 }
 
-/** Frame shown `t` seconds after both versions started. A shorter version loops, or holds its last frame when the slot plays once. */
-export function frameAt(t: number, fps: number, frames: number, loop: boolean): number {
-  const i = Math.floor(t * fps + 1e-6);
-  return loop ? i % frames : Math.min(i, frames - 1);
-}
-
-/** Put a loaded picture on the canvas in one go. A picture that is not there yet, or broken, leaves the last one standing: false. */
-export function drawFrame(c: HTMLCanvasElement | null, im: HTMLImageElement | undefined): boolean {
-  if (!c || !im?.complete || !im.naturalWidth) return false;
-  const ctx = c.getContext("2d"); if (!ctx) return false;
-  if (c.width !== im.naturalWidth || c.height !== im.naturalHeight) { c.width = im.naturalWidth; c.height = im.naturalHeight; } // also clears
-  else ctx.clearRect(0, 0, c.width, c.height);
-  ctx.drawImage(im, 0, 0);
-  return true;
-}
-
-const clip = (v: VersionInfo) => {
+export const clip = (v: VersionInfo) => {
   const urls = v.media.type === "frames" ? v.media.urls : v.media.urls.slice(0, 1);
   const fps = Math.max(1, v.media.fps ?? 12);
   return { urls, fps, seconds: urls.length / fps };
@@ -50,7 +35,7 @@ interface CompareProps {
 }
 type Mode = "side" | "overlay" | "blink";
 
-/** Two versions of one item side by side, played by one clock, with one zoom and one background. Both restart together when the longer one ends. */
+/** Two versions of one item side by side, played by one clock, with one zoom and one background. Both restart together when the longer one ends; when neither loops, after a moment on the last frames. */
 export function CompareVersions({ title, onClose, ...p }: CompareProps & { title: string; onClose: () => void }) {
   const { t } = useT();
   return <Modal title={t("anim.compareTitle", { name: title })} onClose={onClose} wide><ComparePlayer {...p} /></Modal>;
@@ -65,11 +50,10 @@ function ComparePlayer({ versions: all, pair: first, loop, pick, approved, sent,
   const timed = clips.filter((_, i) => onClock(sides[i]));
   const cycle = Math.max(...timed.map((c) => c.seconds), 1 / 12);
   const fps = Math.max(...timed.map((c) => c.fps), 1);
-  const steps = Math.max(1, Math.round(cycle * fps));
+  const steps = Math.max(1, Math.ceil(cycle * fps - 1e-6));
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [zoom, setZoom] = useState(1);
-  const [bg, setBg] = useState<Bg>("checker");
+  const [shown, setShown] = useView();
   const [mode, setMode] = useState<Mode>("side");
   const pics = useRef(new Map<string, HTMLImageElement>());
   const [loaded, setLoaded] = useState<string>();
@@ -90,17 +74,25 @@ function ComparePlayer({ versions: all, pair: first, loop, pick, approved, sent,
     void Promise.all(wait).then(() => { if (alive) setLoaded(key); });
     return () => { alive = false; };
   }, [key]);
-  const moving = ready && playing && steps > 1;
+  const step = Math.min(steps - 1, Math.floor(time * fps + 1e-6));
+  const again = sides.some((v, i) => onClock(v) && clips[i].urls.length > 1 && loops(v.media, loop));
+  const ended = !again && step === steps - 1;
+  const moving = ready && playing && !ended && steps > 1;
   useEffect(() => {
     if (!moving) return;
     let last = performance.now();
     let raf = requestAnimationFrame(function step(now) {
-      const dt = Math.max(0, now - last) / 1000; last = now;
-      setTime((x) => (x + dt) % cycle);
+      const dt = (Math.max(0, now - last) / 1000) * shown.speed; last = now;
+      setTime((x) => (again ? (x + dt) % cycle : Math.min(x + dt, cycle)));
       raf = requestAnimationFrame(step);
     });
     return () => cancelAnimationFrame(raf);
-  }, [moving, cycle]);
+  }, [moving, cycle, again, shown.speed]);
+  useEffect(() => {
+    if (!ready || !playing || !ended || steps < 2) return;
+    const id = setTimeout(() => setTime(0), PAUSE * 1000);
+    return () => clearTimeout(id);
+  }, [ready, playing, ended, steps]);
 
   /** Zoomed in, both sides show the same spot. */
   const follow = (e: UIEvent<HTMLDivElement>) => {
@@ -112,20 +104,21 @@ function ComparePlayer({ versions: all, pair: first, loop, pick, approved, sent,
       if (Math.abs(b.scrollLeft - left) > 1.5 || Math.abs(b.scrollTop - top) > 1.5) b.scrollTo(left, top);
     }
   };
-  const step = Math.min(steps - 1, Math.floor(time * fps + 1e-6));
   const canStack = sides.every(onClock), view = canStack ? mode : "side";
-  const shot = (i: number) => pics.current.get(clips[i].urls[frameAt(time, clips[i].fps, clips[i].urls.length, sides[i].media.loop ?? !!loop)]);
+  const frameOf = (i: number) => frameAt(time, clips[i].fps, clips[i].urls.length, loops(sides[i].media, loop));
+  const pic = (i: number, at: number | undefined) => (at === undefined ? undefined : pics.current.get(clips[i].urls[at]));
   return (
     <>
       {canStack && <div className="row gap wrap cmp-modes">
         <div className="seg" role="group" aria-label={t("compare.mode")}>{(["side", "overlay", "blink"] as const).map((m) => <button key={m} className={view === m ? "on" : ""} aria-pressed={view === m} onClick={() => setMode(m)}>{t(`compare.${m}`)}</button>)}</div>
         {view !== "side" && <span className="muted small">{t("compare.drag")}</span>}
       </div>}
-      {view !== "side" && ready && <Stack key={pair.join("|")} left={shot(0)} right={shot(1)} start={[pics.current.get(clips[0].urls[0]), pics.current.get(clips[1].urls[0])]} fit={sides.some((v) => reference(v.id))}
-        blink={view === "blink"} names={[name(sides[0].id), name(sides[1].id)]} bg={bg} zoom={zoom} />}
+      {view !== "side" && ready && <Stack key={pair.join("|")} left={pic(0, frameOf(0))} right={pic(1, frameOf(1))} start={[pics.current.get(clips[0].urls[0]), pics.current.get(clips[1].urls[0])]} fit={sides.some((v) => reference(v.id))}
+        blink={view === "blink"} names={[name(sides[0].id), name(sides[1].id)]} shown={shown} />}
       <div className="cmp" onScrollCapture={follow}>
         {sides.map((v, i) => {
-          const c = clips[i], at = frameAt(time, c.fps, c.urls.length, v.media.loop ?? !!loop), picked = pick === v.id;
+          const c = clips[i], at = frameOf(i), picked = pick === v.id;
+          const [prev, next] = shown.ghost ? neighbours(at, c.urls.length, loops(v.media, loop)) : [];
           return (
             <section key={i} className={`org-cand-col${picked ? " on" : ""}`} aria-label={name(v.id)}>
               <div className="row gap wrap">
@@ -134,8 +127,8 @@ function ComparePlayer({ versions: all, pair: first, loop, pick, approved, sent,
                 {onClock(v) && c.urls.length > 1 && <span className="muted small">{at + 1}/{c.urls.length} · {c.fps}fps</span>}
               </div>
               {view !== "side" ? null : onClock(v)
-                ? <Picture im={pics.current.get(c.urls[at])} first={c.urls[0]} broken={ready && c.urls.every((u) => !pics.current.get(u)?.naturalWidth)} busy={!ready} zoom={zoom} bg={bg} />
-                : <Viewer media={v.media} />}
+                ? <Picture im={pic(i, at)} prev={pic(i, prev)} next={pic(i, next)} anchor={v.media.anchor} first={c.urls[0]} broken={ready && c.urls.every((u) => !pics.current.get(u)?.naturalWidth)} busy={!ready} shown={shown} />
+                : <Viewer media={v.media} loop={loop} />}
               {reference(v.id) ? <div className="row"><span className="badge">{t("compare.reference")}</span></div> : <div className="row gap wrap">
                 {picked && approved
                   ? <span className="badge badge-approved">✓ {t("state.approved")}</span>
@@ -149,38 +142,28 @@ function ComparePlayer({ versions: all, pair: first, loop, pick, approved, sent,
         })}
       </div>
       {timed.length > 0 && <div className="viewer org-compare-foot">
-        {steps > 1 && <div className="viewer-bar">
-          <button className="btn btn-ghost" onClick={() => setPlaying(!playing)} aria-label={playing ? t("action.pause") : t("action.play")}>{ready ? (playing ? "⏸" : "▶") : <i className="spin" />}</button>
-          <input type="range" min={0} max={steps - 1} value={step} aria-label={t("viewer.frame", { i: step + 1, n: steps })}
-            onChange={(e) => { setPlaying(false); setTime(+e.target.value / fps); }} />
-          <span className="muted small">{time.toFixed(1)}s / {cycle.toFixed(1)}s</span>
-        </div>}
-        <ViewTools zoom={zoom} setZoom={setZoom} bg={bg} setBg={setBg} />
+        {steps > 1 && <PlayBar at={step} frames={steps} loop={again} moving={playing} busy={!ready} onPlay={() => { if (!playing && ended) setTime(0); setPlaying(!playing); }}
+          onSeek={(i) => { setPlaying(false); setTime(i / fps); }}>{(ended ? cycle : time).toFixed(1)}s / {cycle.toFixed(1)}s</PlayBar>}
+        <ViewTools view={shown} set={setShown} motion={steps > 1} ghost={steps > 1 && view === "side"} anchor={view === "side" && sides.some((v) => onClock(v) && anchorOf(v.media.anchor))} />
         {onAsk && <button className="btn" onClick={() => onAsk(sides[0].id, sides[1].id)}>@ {t("compare.ask")}</button>}
       </div>}
     </>
   );
 }
 
-/** One side: a canvas that changes from picture to picture without a gap. The first frame is a plain image until the canvas has something. */
-function Picture({ im, first, broken, busy, zoom, bg }: { im: HTMLImageElement | undefined; first: string; broken: boolean; busy: boolean; zoom: number; bg: Bg }) {
+/** One side of the comparison. */
+function Picture({ im, prev, next, anchor, first, broken, busy, shown }: { im: HTMLImageElement | undefined; prev?: HTMLImageElement; next?: HTMLImageElement; anchor?: unknown; first: string; broken: boolean; busy: boolean; shown: View }) {
   const { t } = useT();
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [drawn, setDrawn] = useState(false);
-  useLayoutEffect(() => { if (drawFrame(canvas.current, im)) setDrawn(true); }, [im, busy]);
-  const size = zoom === 1 ? { maxWidth: "100%", maxHeight: "50vh" } : { width: `${zoom * 100}%`, maxWidth: "none" };
   return (
-    <div className={`stage stage-${bg} cmp-stage`} aria-busy={busy} data-no-lightbox>
-      {broken && <span className="muted small">{t("lightbox.failed")}</span>}
-      {!drawn && !broken && <img src={first} alt="" style={size} />}
-      <canvas ref={canvas} style={{ ...size, imageRendering: im && im.naturalWidth > 512 ? "auto" : "pixelated", ...(drawn && !broken ? {} : { display: "none" }) }} />
+    <div className={`stage stage-${shown.bg} cmp-stage`} aria-busy={busy} data-no-lightbox>
+      {broken ? <span className="muted small">{t("lightbox.failed")}</span>
+        : <FrameCanvas im={im} prev={prev} next={next} first={first} view={shown} maxH="50vh" smooth={!!im && im.naturalWidth > 512} anchor={anchor} />}
     </div>
   );
 }
 
-const W = 960, H = 640;
 /** Subject of a picture and whether it is `solid`, found on a small copy of its first frame so it does not jump while the clip plays. */
-function subjectOf(im: HTMLImageElement | undefined): Box & { solid?: boolean } {
+export function subjectOf(im: HTMLImageElement | undefined): Box & { solid?: boolean } {
   const whole = { x: 0, y: 0, w: 1, h: 1 }; if (!im?.naturalWidth) return whole;
   const s = Math.min(1, 160 / Math.max(im.naturalWidth, im.naturalHeight)); const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(im.naturalWidth * s)); c.height = Math.max(1, Math.round(im.naturalHeight * s));
@@ -193,15 +176,18 @@ function subjectOf(im: HTMLImageElement | undefined): Box & { solid?: boolean } 
  * subject is put on the other's: a starting point the person corrects by dragging, sizing and mirroring. Two versions of one
  * animation are never fitted, so a shift between them stays visible.
  */
-function Stack({ left, right, start, fit, blink, names, bg, zoom }: { left?: HTMLImageElement; right?: HTMLImageElement; start: [HTMLImageElement | undefined, HTMLImageElement | undefined]; fit: boolean; blink: boolean; names: [string, string]; bg: Bg; zoom: number }) {
+function Stack({ left, right, start, fit, blink, names, shown }: { left?: HTMLImageElement; right?: HTMLImageElement; start: [HTMLImageElement | undefined, HTMLImageElement | undefined]; fit: boolean; blink: boolean; names: [string, string]; shown: View }) {
   const { t } = useT();
   const canvas = useRef<HTMLCanvasElement>(null);
+  const { zoom, px } = shown;
+  // counted in pixels of the right picture, the canvas is that picture's own size: nothing is scaled before the browser enlarges it
+  const [W, H] = px && right?.naturalWidth ? [right.naturalWidth, right.naturalHeight] : [960, 640];
   const [boxes] = useState(() => [subjectOf(start[0]), subjectOf(start[1])] as const);
   const [mix, setMix] = useState(50);
   const [turn, setTurn] = useState(0);
   const [mirror, setMirror] = useState(false);
   const [size, setSize] = useState(100);
-  const [move, setMove] = useState({ x: 0, y: 0 });
+  const [move, setMove] = useState({ x: 0, y: 0 }); // shares of the canvas width
   const drag = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
     if (!blink) return;
@@ -211,34 +197,34 @@ function Stack({ left, right, start, fit, blink, names, bg, zoom }: { left?: HTM
   const [a, b] = blink ? (turn ? [0, 1] : [1, 0]) : mixAlpha(mix, boxes[1].solid);
   useLayoutEffect(() => {
     const c = canvas.current, ctx = c?.getContext("2d"); if (!c || !ctx) return;
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H); ctx.imageSmoothingEnabled = !px || fit;
     const r = right?.naturalWidth ? contain(right.naturalWidth, right.naturalHeight, W, H) : { x: 0, y: 0, w: W, h: H };
     if (left?.naturalWidth && a > 0) {
       const box = mirror ? { ...boxes[0], x: 1 - boxes[0].x - boxes[0].w } : boxes[0];
       const l = fit ? matchSubject(left.naturalWidth, left.naturalHeight, box, r, boxes[1]) : contain(left.naturalWidth, left.naturalHeight, W, H);
       const k = size / 100, ground = l.y + l.h * (box.y + box.h), mid = l.x + l.w * (box.x + box.w / 2); // size around the feet
-      const x = mid - (mid - l.x) * k + move.x, y = ground - (ground - l.y) * k + move.y, w = l.w * k, h = l.h * k;
+      const x = mid - (mid - l.x) * k + move.x * W, y = ground - (ground - l.y) * k + move.y * W, w = l.w * k, h = l.h * k;
       ctx.save(); ctx.globalAlpha = a;
       if (mirror) { ctx.translate(2 * x + w, 0); ctx.scale(-1, 1); }
       ctx.drawImage(left, x, y, w, h); ctx.restore();
     }
     if (right?.naturalWidth && b > 0) { ctx.save(); ctx.globalAlpha = b; ctx.drawImage(right, r.x, r.y, r.w, r.h); ctx.restore(); }
-  }, [left, right, a, b, mirror, size, move, fit, boxes]);
+  }, [left, right, a, b, mirror, size, move, fit, boxes, W, H, px]);
   const pull = (e: PointerEvent<HTMLCanvasElement>) => {
     if (!drag.current) return;
-    const k = W / e.currentTarget.getBoundingClientRect().width; const { x, y } = drag.current; drag.current = { x: e.clientX, y: e.clientY };
+    const k = 1 / e.currentTarget.getBoundingClientRect().width; const { x, y } = drag.current; drag.current = { x: e.clientX, y: e.clientY };
     setMove((m) => ({ x: m.x + (e.clientX - x) * k, y: m.y + (e.clientY - y) * k }));
   };
   const drop = () => { drag.current = null; };
   const nudge = (e: KeyboardEvent<HTMLCanvasElement>) => {
     const to = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!to) return;
-    e.preventDefault(); const k = e.shiftKey ? 20 : 3; setMove((m) => ({ x: m.x + to[0] * k, y: m.y + to[1] * k }));
+    e.preventDefault(); const k = (e.shiftKey ? 20 : 3) / 960; setMove((m) => ({ x: m.x + to[0] * k, y: m.y + to[1] * k }));
   };
   return (
     <div className="viewer cmp-stack">
-      <div className={`stage stage-${bg} cmp-stage`} data-no-lightbox>
-        <canvas ref={canvas} width={W} height={H} style={zoom === 1 ? { maxWidth: "100%", maxHeight: "50vh" } : { width: `${zoom * 100}%`, maxWidth: "none", touchAction: "auto" }} role="img" tabIndex={0} aria-label={`${names[0]} / ${names[1]}. ${t("compare.drag")}`} onKeyDown={nudge}
-          onPointerDown={(e) => { if (zoom > 1 && e.pointerType === "touch") return; /* a finger scrolls the zoomed picture */ drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop} />
+      <div className={`stage stage-${shown.bg} cmp-stage`} data-no-lightbox>
+        <canvas ref={canvas} width={W} height={H} style={{ flex: "none", width: shownWidth(shown, W, H, "50vh"), ...(px ? { imageRendering: "pixelated" } : {}), ...(zoom > 1 || px ? { touchAction: "auto" } : {}) }} role="img" tabIndex={0} aria-label={`${names[0]} / ${names[1]}. ${t("compare.drag")}`} onKeyDown={nudge}
+          onPointerDown={(e) => { if ((zoom > 1 || px) && e.pointerType === "touch") return; /* a finger scrolls the zoomed picture */ drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop} />
       </div>
       <div className="row gap wrap">
         {blink ? <span className="badge">{names[turn ? 1 : 0]}</span>

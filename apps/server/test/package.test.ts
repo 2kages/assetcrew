@@ -4,6 +4,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { LICENSES, licensesText } from "../../web/licenses.ts";
 import { STUDIO_ROOT } from "../src/util.ts";
 
 /** The npm package behind `npx assetcrew` (scripts/build-package.mjs), built and run from a temp folder with an empty home. */
@@ -24,6 +25,7 @@ describe.skipIf(!git)("npm package", () => {
   beforeAll(() => {
     for (const d of [home, web, work]) fs.mkdirSync(d);
     fs.writeFileSync(path.join(web, "index.html"), "<title>web app</title>");
+    fs.writeFileSync(path.join(web, LICENSES), licensesText([{ name: "some-lib 1.0.0", license: "MIT", text: "MIT License" }]));
     execFileSync(process.execPath, [path.join(STUDIO_ROOT, "scripts/build-package.mjs"), "--out", pkg, "--web", web], { stdio: "pipe" });
     fs.symlinkSync(path.join(STUDIO_ROOT, "apps/server/node_modules"), path.join(tmp, "node_modules"), "junction"); // what npm would install
     before = walk(pkg);
@@ -32,10 +34,18 @@ describe.skipIf(!git)("npm package", () => {
   it("holds compiled code only, and depends on what the server depends on", () => {
     expect(before.filter((f) => /(?<!\.d)\.tsx?$|node_modules|(^|\/)tests?\/|__pycache__/.test(f))).toEqual([]);
     expect(before.filter((f) => fs.lstatSync(path.join(pkg, f)).isSymbolicLink())).toEqual([]);
-    for (const f of ["LICENSE", "README.md", "docs/sync.md", "skills/assetcrew/SKILL.md", "examples/lanternwood/project.yaml", "plugins/spritesheet/skills/sprite-sheet/scripts/export-approved.mjs"]) expect(before).toContain(f);
+    for (const f of ["LICENSE", `apps/web/dist/${LICENSES}`, "README.md", "docs/sync.md", "skills/assetcrew/SKILL.md", "examples/lanternwood/project.yaml", "plugins/spritesheet/skills/sprite-sheet/scripts/export-approved.mjs"]) expect(before).toContain(f);
     const j = JSON.parse(fs.readFileSync(path.join(pkg, "package.json"), "utf8"));
     expect(j.private).toBeUndefined();
     expect(j.dependencies).toEqual(JSON.parse(fs.readFileSync(path.join(STUDIO_ROOT, "apps/server/package.json"), "utf8")).dependencies);
+  });
+
+  it("is not built from a web app without its license texts", () => {
+    const bare = path.join(tmp, "bare"); fs.mkdirSync(bare); fs.writeFileSync(path.join(bare, "index.html"), "x");
+    const build = () => spawnSync(process.execPath, [path.join(STUDIO_ROOT, "scripts/build-package.mjs"), "--out", path.join(tmp, "refused"), "--web", bare], { encoding: "utf8" });
+    let r = build(); expect(r.status).toBe(1); expect(r.stderr).toContain(`no ${LICENSES}`);
+    fs.writeFileSync(path.join(bare, LICENSES), licensesText([{ name: "fine 1.0.0", license: "MIT", text: "MIT License" }, { name: "bad-lib 2.0.0", license: "MIT" }]));
+    r = build(); expect(r.status).toBe(1); expect(r.stderr).toContain("no license text for bad-lib 2.0.0 (");
   });
 
   it("the command runs the CLI and keeps its data in the user's folder", () => {

@@ -199,7 +199,7 @@ The demo is back in its first state. This removes your approvals, notes, image e
 
 ## Install by hand
 
-You need Node.js 22 or newer, pnpm 8 or newer, and macOS or Linux. On Windows the automated tests pass, but nobody has used it daily yet; WSL is the safe choice. The studio and the demo need no account, API key or agent. Generators and the chat have their own requirements, listed in the [README](../../README.md#requirements).
+You need Node.js 22 or newer, pnpm 8 or newer, and macOS or Linux. On Windows the automated tests pass, but nobody has used it daily yet; WSL is the safe choice. The studio and the demo need no account, API key or agent. Generators and the chat have their own requirements, listed in [Making assets](generating.md#before-you-start) and [Chat with an agent](chat.md).
 
 ```sh
 git clone https://github.com/2kages/assetcrew.git

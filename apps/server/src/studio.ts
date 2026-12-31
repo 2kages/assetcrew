@@ -10,7 +10,7 @@ import type { ProjectConfig } from "./config.ts";
 import { cachedBudget } from "./budget.ts";
 import { buildDesign, type DesignResult } from "./design.ts";
 import { Overlay, type EditRec, type EntityOv, type OverlayData } from "./overlay.ts";
-import { fileRev, firstFile, isOther, seal, shipRev, staleness, type Ship } from "./seal.ts";
+import { fileRev, firstFile, isOther, revision, seal, shipRev, staleness, type Ship } from "./seal.ts";
 import { classify, filesToShip, genTimes, mergeUi, orgConfig, readCatalog, readMeta, readSidecar, type LayerCtx, type Layered, type UiIn } from "./organize.ts";
 import { audioPath, audioPickIds, audioVersions, candidatePath, conceptRef, holds, isNamed as named, keepsApproval, keepsState, lookedAt, markNote, newerThan, noteAfter, noteOnly, redoAnswer, refuseUnnamed, refuseUnseen, saveNote, setAside, uiOnScreen, uiSeen, uiVersions, withAddedNote, type Approved, type Decision, type OnScreen, type StatusCall, type Ver } from "../../../packages/schema/src/redo.ts";
 import { now, timeFields, worst, isDir } from "./util.ts";
@@ -160,19 +160,20 @@ export class Studio {
    * calls it when it opens a project; the CLI only reads and never writes the overlay.
    */
   adoptApprovals() {
-    this.keeps = true; const { entities, audio, ui } = this.overlay.data;
+    this.keeps = true; const { entities, audio, ui, maps } = this.overlay.data;
     const bare = (o: Decision | undefined) => o?.state === "approved" && !o.ok; const old = (o: Decision | undefined) => o?.state === "approved" && !o.ok?.seen;
-    const open = () => Object.values(entities).some((e) => old(e.concept) || Object.values(e.slots ?? {}).some(old)) || Object.values(audio.items).some(old) || Object.values(ui ?? {}).some(old);
+    const mapsOv = Object.values(maps ?? {});
+    const open = () => mapsOv.some(bare) || Object.values(entities).some((e) => old(e.concept) || Object.values(e.slots ?? {}).some(old)) || Object.values(audio.items).some(old) || Object.values(ui ?? {}).some(old);
     if (!open() || !this.hasGame()) return;
     const was = JSON.stringify(this.overlay.data); this.adopting = "scan";
     try {
       const all = this.rawAll(); for (const r of all) if (entities[r.id]) this.read(r.id, all);
-      this.audioBase(); this.ui(); // adopt what they show
+      this.audioBase(); this.ui(); this.maps(); // adopt what they show
       // the game can be read, so what is still without a record has no files: whatever is written there later was never seen
       const none = (o: ({ pick?: unknown } & Decision) | undefined, versions: boolean) => { if (!o || !bare(o)) return; if (versions && !o.pick) o.state = "pending"; else o.ok = { files: {} }; };
       for (const e of Object.values(entities)) { none(e.concept, true); for (const o of Object.values(e.slots ?? {})) none(o, true); }
       for (const o of Object.values(audio.items)) none(o, true);
-      for (const o of Object.values(ui ?? {})) none(o, false);
+      for (const o of [...Object.values(ui ?? {}), ...mapsOv]) none(o, false);
       if (JSON.stringify(this.overlay.data) !== was) this.overlay.save();
     } catch (e) { console.error(`[studio] ${this.cfg.id}: the files of older approvals are not recorded yet:`, e); } // a game that cannot be read now must not stop the server
     finally { this.adopting = undefined; }
@@ -257,7 +258,7 @@ export class Studio {
     for (const s of this.summaries({ archived: "no" })) counts[s.kind] = (counts[s.kind] ?? 0) + 1;
     for (const a of this.audio().filter((a) => !a.archived)) counts[a.kind] = (counts[a.kind] ?? 0) + 1;
     const mk = this.pageKind("maps"), uk = this.pageKind("ui");
-    if (mk) counts[mk] = this.maps().length;
+    if (mk) counts[mk] = this.adapter.maps().length;
     if (uk) counts[uk] = this.ui().components.filter((c) => !c.archived).length;
     const { adapterConfig: _a, dataDir: _d, skills: _s, file: _f, kinds, ...rest } = this.cfg;
     return { ...rest, kinds: kinds.map(({ match: _m, ...k }) => k), counts };
@@ -366,7 +367,7 @@ export class Studio {
       const version = a.redoOn ?? a.pick ?? audioPickIds(a).at(-1); const show = a.answeredBy ?? version;
       add({ type: "audio", id: a.id, kind: a.kind, version, answeredBy: a.answeredBy, note: a.note, path: (show && audioPath(a, show)) ?? a.path });
     }
-    if (!answered) for (const m of this.maps()) if (m.state === "redo") add({ type: "map", id: m.id, kind: "map", path: m.path });
+    for (const m of this.maps()) if (wanted(m)) add({ type: "map", id: m.id, kind: "map", answeredBy: m.answeredBy, note: m.note, path: m.path });
     const kit = this.ui();
     for (const c of kit.components) if (wanted(c)) {
       const version = c.redoOn ?? c.pick; const show = c.answeredBy ?? version;
@@ -697,7 +698,46 @@ export class Studio {
     return this.audioItem(id);
   }
 
-  maps(): MapItem[] { return this.adapter.maps(); }
+  // ---- maps --------------------------------------------------------------
+  /** The game's maps with the review decisions of the studio; a map without one keeps the state (and note) its adapter gives. */
+  maps(): MapItem[] {
+    return this.adapter.maps().map((m) => {
+      const o = this.overlay.data.maps?.[m.id]; const files = this.mapFiles(m); const ship = files.length ? { paths: files } : undefined;
+      const url = <T extends { url: string }>(xs: T[] | undefined) => xs?.map((x) => ({ ...x, url: this.fresh(x.url) }));
+      return { ...m, ...(m.image ? { image: this.fresh(m.image) } : {}), ...(m.thumb ? { thumb: this.fresh(m.thumb) } : {}), ...(m.layers ? { layers: url(m.layers) } : {}), ...(m.tiles ? { tiles: url(m.tiles) } : {}),
+        files, rev: shipRev(this.cfg, { paths: files }), ...(o?.state ? { state: o.state } : {}), ...(o?.note !== undefined ? { note: o.note } : {}),
+        ...this.standing(o, () => (o?.state === "redo" ? this.mapVers(files) : []), () => ship, files.join("\n")) };
+    });
+  }
+  /** Studio paths of what a map shows: its image (or tiles) and layers; the map's own file when it names no picture in the game. None = nothing there to look at. */
+  private mapFiles(m: MapItem): string[] {
+    const own = [m.image, ...(m.tiles ?? []).map((x) => x.url), ...(m.layers ?? []).map((x) => x.url)].flatMap((u) => (u && this.relOf(u) !== u ? [this.relOf(u)] : []));
+    const files = [...new Set(own.length ? own : [m.path])]; return files.some((p) => fileRev(this.cfg, p)) ? files : [];
+  }
+  /** A map has one set of files and no version ids. Its content stands for the version, so files written after it was sent back answer the request. */
+  private mapVers(files: string[]): Ver[] { return files.length ? [{ id: `file-${revision(seal(this.cfg, { paths: files }))}` }] : []; }
+  mapStatus(id: string, b: any): MapItem {
+    if (b?.state === "approved") this.rescan();
+    const find = () => { const m = this.maps().find((x) => x.id === id); if (!m) throw notFound(`map ${id}`); return m; };
+    const m = find(); if (!noteOnly(b) && !STATES.includes(b?.state)) throw bad("invalid state");
+    if (named(b.version)) throw bad(`unknown version ${b.version}: a map has one set of files`);
+    if (id === "__proto__") throw bad("a map cannot have this id");
+    const all = (this.overlay.data.maps ??= {}); const o = Object.hasOwn(all, id) ? all[id]! : {}; const files = m.files!;
+    b = withAddedNote(b, m); const note = b.note === undefined ? undefined : String(b.note); let ev: ReturnType<typeof decide>;
+    if (keepsState(b, m.state)) ev = saveNote(o, b, m);
+    else if (b.state === "approved") {
+      if (!files.length) throw bad(`map ${id} has no files to approve`);
+      const ok = this.sealShown(`map ${id}`, b, { paths: files }, () => ({ files, rev: shipRev(this.cfg, { paths: files }) }), []);
+      ev = decide(o, b.state, note, m); o.ok = ok;
+    } else {
+      if (b.state === "redo" && b.rev !== undefined && b.rev !== m.rev) throw new HttpError(409, `the files of map ${id} were changed after you opened them: look at them again`);
+      ev = decide(o, b.state, note, m, () => ({ on: "", explicit: false, seen: this.mapVers(files).map((v) => v.id) }));
+    }
+    all[id] = o;
+    this.overlay.commit("map.status", "user", id, { state: b.state, ...ev });
+    return find();
+  }
+
   /** Game kit + design system (template ← game design file ← studio design file) + studio-made components. */
   private designResult(): DesignResult {
     const kit = this.adapter.ui();

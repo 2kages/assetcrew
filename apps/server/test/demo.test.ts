@@ -41,7 +41,7 @@ describe("demo project lanternwood loads as shipped", () => {
     expect(asked.length).toBeGreaterThan(3); for (const x of asked) expect(x.redoOn, x.note).toBeTruthy();
     // the seed names no files: what was there at the first start is recorded with its approvals, in the data folder
     const own = JSON.parse(fs.readFileSync(path.join(t.tmp, "lanternwood", "overlay.json"), "utf8"));
-    expect(Object.keys(own.entities.bramble.slots.idle.ok.files).length).toBeGreaterThan(1); expect(own.ui["icon/ember"].ok).toBeDefined(); expect(own.audio.items["ui-click"].ok).toBeDefined();
+    expect(Object.keys(own.entities.bramble.slots.idle.ok.files).length).toBeGreaterThan(1); expect(own.ui["icon/ember"].ok).toBeDefined(); expect(own.audio.items["ui-click"].ok).toBeDefined(); expect(own.maps["mossbridge-hollow"].ok).toBeDefined();
   });
 
   it("has a non-empty /approved manifest whose files exist", async () => {
@@ -63,7 +63,7 @@ describe("demo project lanternwood loads as shipped", () => {
     const audio = await get("/api/p/lanternwood/audio");
     expect(audio.length).toBeGreaterThan(0);
     const maps = await get("/api/p/lanternwood/maps");
-    expect(maps.length).toBeGreaterThan(0);
+    expect(maps.length).toBeGreaterThan(0); expect(new Set(maps.map((m: any) => m.state))).toEqual(new Set(["approved", "pending"]));
     const ui = await get("/api/p/lanternwood/ui");
     expect(ui.components.length).toBeGreaterThan(0);
     const design = await get("/api/p/lanternwood/design");
@@ -96,6 +96,6 @@ describe("demo project lanternwood loads as shipped", () => {
     await get(click.image);
     // the demo shows it on every sound, in both languages, with a picture that loads
     for (const a of audio) { expect(a, a.id).toMatchObject({ names: { en: expect.any(String), vi: expect.any(String) }, description: { en: expect.any(String), vi: expect.any(String) }, image: expect.stringMatching(/^\/files\//) }); await get(a.image); }
-    expect((await get("/api/p/lanternwood/org/lint")).domains.audio.undescribed).toEqual([]);
+    const lint = await get("/api/p/lanternwood/org/lint"); expect(lint.domains.audio.undescribed).toEqual([]); expect(lint.metadata).toBeUndefined();
   });
 });

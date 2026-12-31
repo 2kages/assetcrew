@@ -3,6 +3,7 @@
 
     python3 concept_art.py concept <entity> --prompt "..." [--option "A idea" --option "B idea" | --n 3] [--ref r1/A]
     python3 concept_art.py concept <entity> --prompt "..." --turnaround [--ref r2/A]
+    python3 concept_art.py concept <entity> --from-file a.png --from-file b.png [--prompt "..."] [--model "my paint app"]
     python3 concept_art.py map <id> --prompt "..." [--ref maps/<id>.webp] [--replace]
     python3 concept_art.py ui <group>/<name> --prompt "..." [--replace]
     python3 concept_art.py rules                      # style prompt + rules to check outputs against
@@ -10,16 +11,19 @@
 
 Results land at the layout paths of the game (docs/sync.md): `entities/<id>/concept/r<N+1>/<KEY>.webp` + `round.json`,
 `maps/<id>.webp`, `ui/<group>/<name>.webp`. A concept round is never overwritten. Run with --dry-run first: it prints
-the prompts, the gate result, where files go and the estimated cost, and calls nothing.
+the prompts, the gate result, where files go and the estimated cost, and calls nothing. --from-file files pictures you
+already have as the options of the round: no provider, no key, no cost.
 Needs: python3 (3.9+). Optional: ffmpeg (contact sheets), cwebp (exact crop when a size is not a multiple of 16).
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
 import json
 import os
 import re
+import shlex
 import shutil
 import struct
 import subprocess
@@ -174,7 +178,21 @@ def check_kind(proj: studio.Project, entity: str, asked: str | None, stored: str
 
 def image_size(p: Path) -> tuple[int, int] | None:
     """Width and height of a PNG, WebP or JPEG file, read from its header."""
-    b = p.read_bytes()[:65536]
+    try:
+        return header_size(p.read_bytes())
+    except (struct.error, IndexError):  # cut off
+        return None
+
+
+def image_type(b: bytes) -> str | None:
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
+        return "webp"
+    return "jpg" if b[:3] == b"\xff\xd8\xff" else None
+
+
+def header_size(b: bytes) -> tuple[int, int] | None:
     if b[:8] == b"\x89PNG\r\n\x1a\n":
         return struct.unpack(">II", b[16:24])
     if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
@@ -258,6 +276,35 @@ def resolve_refs(proj: studio.Project, entity: str | None, refs: list[str]) -> l
     return out
 
 
+MAX_FILE_MB = 50
+
+
+def read_files(files: list[str], refs: list[Path]) -> list[providers.Image]:
+    """--from-file: the pictures as they are, checked. Only the file name is ever printed; no path is recorded."""
+    digest = lambda b: hashlib.sha256(b).hexdigest()
+    seen = {digest(r.read_bytes()): "a --ref" for r in refs}
+    out = []
+    for f in files:
+        p = Path(f)
+        if not p.is_file():
+            die(f"--from-file {f}: no such file, or not a regular file")
+        if p.stat().st_size > MAX_FILE_MB * 1024 * 1024:
+            die(f"--from-file {p.name}: larger than {MAX_FILE_MB} MB")
+        data = p.read_bytes()
+        kind, size = image_type(data), image_size(p)
+        if not kind:
+            die(f"--from-file {p.name}: not a PNG, WebP or JPEG picture")
+        if not size or 0 in size:
+            die(f"--from-file {p.name}: cannot read the picture's size; the file looks damaged")
+        if (same := seen.get(digest(data))):
+            die(f"--from-file {p.name}: the same picture as {same}")
+        seen[digest(data)] = p.name
+        # the name can lie about the format (a WebP saved as .png): the content decides
+        ext = "jpeg" if kind == "jpg" and p.suffix.lower() == ".jpeg" else kind
+        out.append(providers.Image(data, ext, 0.0, "", {"size": f"{size[0]}x{size[1]}"}))
+    return out
+
+
 def run_gate(subjects: list[str], fulls: list[str], rules: list[str], style: str, force: bool):
     errs, warns = [], []
     for s, f in zip(subjects, fulls):
@@ -272,21 +319,45 @@ def run_gate(subjects: list[str], fulls: list[str], rules: list[str], style: str
             die("prompt gate failed (fix the prompt, or --force if you are sure)")
 
 
+def usd(cost: float | None) -> str:
+    return "cost unknown" if cost is None else f"${cost:.4f}"
+
+
+def log_charges(args, proj: studio.Project, results: list, outs: list[str]):
+    """One cost line per charge, also for a picture that did not arrive."""
+    for im, out in zip(results, outs):
+        if isinstance(im, providers.Image) or im.charged:
+            studio.log_cost(studio.cost_log_path(args.cost_log, proj), im.model, im.cost, out)
+
+
+def missing_text(m: providers.Missing) -> str:
+    return m.error + (f"\n     it is paid for: download it from {m.url} and file it with --from-file" if m.url
+                      else f"\n     it was charged ({usd(m.cost)}) and is in the cost log" if m.charged else "")
+
+
 def generate(args, jobs: list[dict], size: tuple[int, int]):
+    """The provider and one Image or Missing per job. Stops only when there is no picture and no charge to log."""
     prov = providers.get(args.provider)
     w, h = snap16(size[0]), snap16(size[1])
     try:
         imgs = prov.generate(jobs, w, h, args.model)
     except providers.ProviderError as e:
         die(str(e))
+    if not any(isinstance(im, providers.Image) or im.charged for im in imgs):
+        die(imgs[0].error)
     if (w, h) != size:
         tmpd = Path(tempfile.mkdtemp(prefix="concept-art-"))
         for i, im in enumerate(imgs):
-            p = tmpd / f"{i}.{im.ext}"; p.write_bytes(im.data)
-            if crop_exact(p, *size):
-                im.data = p.read_bytes()
-            else:
-                print(f"note: kept {w}x{h} (install cwebp to crop to exactly {size[0]}x{size[1]})", file=sys.stderr)
+            if isinstance(im, providers.Missing):
+                continue
+            why = f"install cwebp to crop to exactly {size[0]}x{size[1]}"
+            try:  # the picture is paid for: a crop that fails (a full disk) must not lose it
+                p = tmpd / f"{i}.{im.ext}"; p.write_bytes(im.data)
+                if crop_exact(p, *size):
+                    im.data = p.read_bytes(); continue
+            except OSError as e:
+                why = f"could not crop: {e}"
+            print(f"note: kept {w}x{h} ({why})", file=sys.stderr)
         shutil.rmtree(tmpd, ignore_errors=True)
     return prov, imgs
 
@@ -318,55 +389,77 @@ def cmd_concept(args, proj: studio.Project, design: dict | None, src: str):
     check_kind(proj, args.id, args.kind, stored)
     kind = stored or args.kind or ""
     frame_id = args.frame or frame_for_kind(kind)
-    if frame_id == "none" and not args.frame and not args.turnaround:
+    if frame_id == "none" and args.prompt and not args.frame and not args.turnaround:
         print(f"note: no framing text goes with kind {kind or '(none)'}; choose one with --frame "
               f"{'|'.join(f for f in FRAMES if f != 'none')}", file=sys.stderr)
     frame = TURNAROUND if args.turnaround else FRAMES.get(frame_id, "")
     style = "" if args.no_style else studio.style_prompt(design)
     refs = resolve_refs(proj, args.id, args.ref or [])
-    options = args.option or [""] * args.n
+    files = read_files(args.from_file or [], refs)
+    if files and args.option and len(args.option) != len(files):
+        die(f"{len(files)} --from-file and {len(args.option)} --option: give one --option per file, in the same order, or none")
+    options = args.option or [""] * (len(files) or args.n)
     if len(options) > len(KEYS):
         die(f"at most {len(KEYS)} options per round")
-    subjects = [join_option(args.prompt, o) for o in options]
+    prompt = args.prompt or ""
+    subjects = [join_option(prompt, o) for o in options]
     fulls = [build_prompt(style, frame, s, bool(refs), not args.no_keep_ref) for s in subjects]
     rules = studio.design_rules(design)
-    run_gate(subjects, fulls, rules, style, args.force)
+    if not files:
+        run_gate(subjects, fulls, rules, style, args.force)
 
     rounds = [int(m.group(1)) for p in (edir / "concept").glob("r*") if (m := re.match(r"^r(\d+)$", p.name)) and p.is_dir()] if (edir / "concept").is_dir() else []
     rn = max(rounds, default=0) + 1
     size = parse_size(args.size) or ((1536, 768) if args.turnaround else (1024, 1024))
     keys = list(KEYS[:len(options)])
-    prov = providers.get(args.provider)
-    model_id, model_label = prov.resolve(args.model)
-    est = providers.RUNWARE_MODELS.get(args.model or "default", (None, None, None))[2] if args.provider == "runware" else None
+    model_label = args.model if files else providers.get(args.provider).resolve(args.model)[1]
+    est = providers.RUNWARE_MODELS.get(args.model or "default", (None, None, None))[2] if args.provider == "runware" and not files else None
     out_dir = edir / "concept" / f"r{rn}"
-    print(f"style: {'off' if args.no_style else (src or 'none found')}  frame: {'turnaround' if args.turnaround else frame_id}  "
-          f"model: {model_label} ({args.provider})  size: {size[0]}x{size[1]}")
-    for k, f in zip(keys, fulls):
+    if files:
+        print(f"model: {model_label or 'not given (--model)'}  no provider call, no cost")
+        for k, im, f in zip(keys, files, args.from_file):
+            print(f"[{k}] {Path(f).name}  {im.info['size']}")
+    else:
+        print(f"style: {'off' if args.no_style else (src or 'none found')}  frame: {'turnaround' if args.turnaround else frame_id}  "
+              f"model: {model_label} ({args.provider})  size: {size[0]}x{size[1]}")
+    for k, f in zip(keys, fulls if prompt else []):
         print(f"\n[{k}] {f}")
-    print(f"\n→ {proj.rel(out_dir)}/{{{','.join(keys)}}}.webp + round.json"
+    print(f"\n→ {proj.rel(out_dir)}/" + (", ".join(f"{k}.{im.ext}" for k, im in zip(keys, files)) if files else f"{{{','.join(keys)}}}.webp") + " + round.json"
           + (f"   refs: {', '.join(proj.rel(r) for r in refs)}" if refs else "")
           + (f"   est. ${est * len(keys):.4f}" + (" (+ more with references)" if refs else "") if est else ""))
     if args.dry_run:
         return
 
     jobs = [{"prompt": f, "refs": refs, "seed": (args.seed + i) if args.seed is not None else None} for i, f in enumerate(fulls)]
-    prov, imgs = generate(args, jobs, size)
-    total = sum(float(im.cost or 0) for im in imgs)
-    (edir / "concept").mkdir(parents=True, exist_ok=True)
-    tmp = Path(tempfile.mkdtemp(prefix=f".r{rn}-", dir=edir / "concept"))  # same folder, so the rename below is atomic
+    prov, results = (None, files) if files else generate(args, jobs, size)
+    # an option that arrived keeps its letter, so the letters match the prompts printed above
+    all_keys, all_options, missing = keys, options, [(k, im) for k, im in zip(keys, results) if isinstance(im, providers.Missing)]
+    keys, imgs, options = ([x[i] for x in zip(keys, results, options) if isinstance(x[1], providers.Image)] for i in range(3))
+    names = lambda d: [proj.rel(d / (f"{k}.{im.ext}" if isinstance(im, providers.Image) else k)) for k, im in zip(all_keys, results)]
+    if not imgs:
+        log_charges(args, proj, results, names(out_dir))
+        die("no picture arrived, so no round was written\n" + "\n".join(f"  {k}: {missing_text(m)}" for k, m in missing))
+    # a sum with an unknown part would look like the whole price
+    charges = [im.cost for im in results if isinstance(im, providers.Image) or im.charged]
+    total = None if None in charges else round(sum(charges), 6)
+    tmp = None
     try:
+        (edir / "concept").mkdir(parents=True, exist_ok=True)
+        tmp = Path(tempfile.mkdtemp(prefix=f".r{rn}-", dir=edir / "concept"))  # same folder, so the rename below is atomic
         opts = {}
         for k, im, o in zip(keys, imgs, options):
             (tmp / f"{k}.{im.ext}").write_bytes(im.data)
-            opts[k] = {"prompt": o or None, "seed": im.info.get("seed"), "cost": im.cost}
+            opts[k] = {"prompt": o or None, "seed": im.info.get("seed"), "cost": im.cost, **({"size": im.info["size"]} if files else {})}
         note = args.note or (f"Round {rn}: {len(keys)} options." + "".join(f" {k}: {o.strip().rstrip('.')}." for k, o in zip(keys, options) if o)
                              + (f" Reference: {', '.join(proj.rel(r) for r in refs)}." if refs else "")
-                             + (" Turnaround sheet." if args.turnaround else ""))
-        rj = {"prompt": build_prompt(style, frame, args.prompt, bool(refs), not args.no_keep_ref)
-                        + (" (+ one option line each, see options)" if any(options) else ""),
-              "model": imgs[0].info.get("model", model_label), "cost": round(total, 6), "note": note, "time": studio.now_iso(),
-              "provider": prov.name, "size": f"{size[0]}x{size[1]}", "refs": [proj.rel(r) for r in refs], "options": opts}
+                             + (" Turnaround sheet." if args.turnaround else "")
+                             + (f" Did not arrive: {', '.join(k for k, _ in missing)}." if missing else ""))
+        sizes = {im.info["size"] for im in files}
+        rj = {"prompt": build_prompt(style, frame, prompt, bool(refs), not args.no_keep_ref)
+                        + (" (+ one option line each, see options)" if any(options) else "") if prompt else None,
+              "model": imgs[0].info.get("model", model_label), "cost": total, "note": note, "time": studio.now_iso(),
+              "provider": prov.name if prov else "local-file",
+              "size": (sizes.pop() if len(sizes) == 1 else None) if files else f"{size[0]}x{size[1]}", "refs": [proj.rel(r) for r in refs], "options": opts}
         if any(im.info.get("costEstimated") for im in imgs):
             rj["costEstimated"] = True
         (tmp / "round.json").write_text(json.dumps(rj, indent=1, ensure_ascii=False) + "\n", "utf-8")
@@ -379,17 +472,29 @@ def cmd_concept(args, proj: studio.Project, design: dict | None, src: str):
                     raise
                 rn += 1
     finally:
-        if tmp.exists():
+        if not files:
+            log_charges(args, proj, results, names(out_dir))  # here, so a full disk does not hide what was paid
+        if tmp and tmp.exists():
             shutil.rmtree(tmp, ignore_errors=True)
     if meta is None:
         edir.mkdir(parents=True, exist_ok=True)
         meta_p.write_text(json.dumps({"kind": args.kind, "names": {"en": args.name or args.id.replace("-", " ").title()}},
                                      indent=1, ensure_ascii=False) + "\n", "utf-8")
-    for k, im in zip(keys, imgs):
-        studio.log_cost(studio.cost_log_path(args.cost_log, proj), im.model, im.cost, proj.rel(out_dir / f"{k}.{im.ext}"))
-    print(f"\nwrote {proj.rel(out_dir)} ({len(keys)} options, ${total:.4f})")
+    print(f"\nwrote {proj.rel(out_dir)} ({len(keys)} options, {usd(total)})")
+    if missing:
+        redo = [k for k, m in missing if not m.url]
+        lost = [o for k, o in zip(all_keys, all_options) if k in redo]
+        again = " ".join(f"--option {shlex.quote(o)}" for o in lost) if any(all_options) else f"--n {len(lost)}"
+        if args.seed is not None:  # the seeds count up from --seed: the same one again would paint option A again
+            again += f" --seed {args.seed + len(all_keys)}"
+        print(f"\nINCOMPLETE: {out_dir.name} has {', '.join(keys)}. Missing: {', '.join(k for k, _ in missing)}\n"
+              + "\n".join(f"  {k}: {missing_text(m)}" for k, m in missing)
+              + (f"\nTo continue with {', '.join(redo)}: run the same command again with only {again}. It makes a new round; "
+                 f"{out_dir.name} stays as it is." if redo else ""), file=sys.stderr)
     check_entity(proj, args.id, out_dir.name, keys)
     print_review([r for r in rules if not r.startswith("Check:")], [out_dir / f"{k}.{im.ext}" for k, im in zip(keys, imgs)], proj)
+    if missing:
+        sys.exit(4)
 
 
 def cmd_flat(args, proj: studio.Project, design: dict | None, src: str, what: str):
@@ -425,8 +530,12 @@ def cmd_flat(args, proj: studio.Project, design: dict | None, src: str, what: st
         return
     prov, imgs = generate(args, [{"prompt": full, "refs": refs, "seed": args.seed}], size)
     im = imgs[0]
+    if isinstance(im, providers.Missing):
+        log_charges(args, proj, imgs, [proj.rel(out)])
+        die(f"no picture arrived, nothing was changed: {missing_text(im)}")
     if im.ext != "webp":
         out = out.with_suffix(f".{im.ext}")
+    log_charges(args, proj, imgs, [proj.rel(out)])  # before writing, so a full disk does not hide what was paid
     backup = None
     if existing:
         backup = Path(tempfile.mkdtemp(prefix=f"replaced-{stem}-"))
@@ -440,13 +549,12 @@ def cmd_flat(args, proj: studio.Project, design: dict | None, src: str, what: st
         if p.resolve() != out.resolve():
             p.unlink()
     if what == "map":  # sidecar maps/<id>.meta.json: how the map was made (replaced together with the image)
-        side = {"model": im.info.get("model", model_label), "cost": round(float(im.cost or 0), 6), "prompt": full, "time": studio.now_iso(),
+        side = {"model": im.info.get("model", model_label), "cost": None if im.cost is None else round(im.cost, 6), "prompt": full, "time": studio.now_iso(),
                 "provider": prov.name, "size": f"{size[0]}x{size[1]}", "refs": [proj.rel(r) for r in refs]}
         if getattr(args, "note", None):
             side["note"] = args.note
         (target_dir / f"{stem}.meta.json").write_text(json.dumps(side, indent=1, ensure_ascii=False) + "\n", "utf-8")
-    studio.log_cost(studio.cost_log_path(args.cost_log, proj), im.model, im.cost, proj.rel(out))
-    print(f"\nwrote {proj.rel(out)} (${float(im.cost or 0):.4f}, {im.info.get('model', model_label)})"
+    print(f"\nwrote {proj.rel(out)} ({usd(im.cost)}, {im.info.get('model', model_label)})"
           + (f"; old file kept at {backup}" if backup else ""))
     if proj.id:
         route = "maps" if what == "map" else "ui"
@@ -505,11 +613,12 @@ def main(argv=None):
     common.add_argument("--server", help="studio URL (default: http://127.0.0.1:8790 or ASSETCREW_URL)")
     common.add_argument("--design-file", help="design-system.yaml to read instead of the studio API / game file")
     gen = argparse.ArgumentParser(add_help=False)
-    gen.add_argument("--prompt", required=True, help="the subject: who / what, look, focal point (short; the style is added)")
+    gen.add_argument("--prompt", help="the subject: who / what, look, focal point (short; the style is added)")
     gen.add_argument("--ref", action="append", help="reference image: r<N>/<KEY> of this entity, or a path (repeatable)")
     gen.add_argument("--provider", default=os.environ.get("CONCEPT_ART_PROVIDER", "runware"), choices=list(providers.PROVIDERS),
                      help="default runware; openai and gemini follow the API docs but are untested live")
-    gen.add_argument("--model", help="runware preset (fast, default, best, nano-lite, seedream, z-image) or a model id")
+    gen.add_argument("--model", help="runware preset (fast, default, best, nano-lite, seedream, z-image) or a model id; with --from-file: the "
+                     "tool that made the pictures, as you want it recorded")
     gen.add_argument("--size", help="WxH (default 1024x1024; turnaround 1536x768; map: the reference's size or 1920x1080)")
     gen.add_argument("--seed", type=int)
     gen.add_argument("--no-style", action="store_true", help="do not prefix the design system's style prompt (pure edits)")
@@ -521,6 +630,8 @@ def main(argv=None):
     c = sub.add_parser("concept", parents=[common, gen], help="new concept round r<N+1> for an entity")
     c.add_argument("id")
     c.add_argument("--option", action="append", help="one line per option (A, B, C…), added to the prompt")
+    c.add_argument("--from-file", action="append", help="a PNG, WebP or JPEG you already have, one per option in order "
+                   "(repeatable): no provider, no key, no cost; --prompt becomes optional")
     c.add_argument("--n", type=int, default=3, help="number of options when no --option is given (default 3)")
     c.add_argument("--turnaround", action="store_true", help="character turnaround sheet (front, 3/4, side, back)")
     c.add_argument("--frame", choices=list(FRAMES), help="framing text (default: from the entity kind)")
@@ -538,6 +649,11 @@ def main(argv=None):
     s = sub.add_parser("sheet", parents=[common], help="contact sheet of a round (ffmpeg)")
     s.add_argument("id"); s.add_argument("--round"); s.add_argument("--out", required=True)
     args = ap.parse_args(argv)
+    from_file = getattr(args, "from_file", None)
+    if args.cmd in ("concept", "map", "ui") and not args.prompt and not from_file:
+        ap.error("--prompt is required" + (" (or --from-file)" if args.cmd == "concept" else ""))
+    if from_file and (args.size or args.seed is not None):
+        ap.error("--size and --seed are for generated pictures; --from-file keeps the pictures as they are")
 
     proj = studio.open_project(args.root, args.base, args.project, args.server)
     studio.apply_saved_settings(proj)

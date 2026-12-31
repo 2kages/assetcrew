@@ -1,14 +1,17 @@
 """Image providers behind one small interface. Keys come from the environment (or the studio's plugin settings,
 which export them). Python 3.9+ standard library only.
 
-    provider.generate(jobs, width, height, model) -> list[Image]
+    provider.generate(jobs, width, height, model) -> list[Image | Missing], one entry per job, in order
 
 A job is one option: {"prompt": str, "refs": [Path], "seed": int | None}. Each Image carries the bytes, the file
 extension, the cost in USD (None when the provider does not report it) and what the provider returned (seed, ids).
+A Missing is a job without a picture: why, and what it cost when it was charged anyway. One failure never throws away the
+pictures of the other jobs. ProviderError means that no job got a picture and none is known to be charged.
 """
 from __future__ import annotations
 
 import base64
+import http.client
 import json
 import mimetypes
 import os
@@ -29,23 +32,54 @@ class Image:
     info: dict = field(default_factory=dict)
 
 
+@dataclass
+class Missing:
+    error: str
+    model: str = ""
+    charged: bool = False
+    cost: float | None = None
+    url: str | None = None  # the picture is paid for and still there: only the download failed
+
+
 class ProviderError(RuntimeError):
     pass
+
+
+NET_ERRORS = (OSError, http.client.HTTPException)  # a connection cut in the middle of an answer is not an OSError
+
+
+def _one_by_one(jobs: list[dict], one) -> list[Image | Missing]:
+    """One paid request per job. After a failure nothing more is sent; the pictures that arrived are kept."""
+    out: list[Image | Missing] = []
+    for j in jobs:
+        try:
+            out.append(one(j))
+        except Exception as e:  # also an answer in an unknown shape: the earlier pictures are already paid for
+            if not any(isinstance(x, Image) or x.charged for x in out):
+                raise e if isinstance(e, ProviderError) else ProviderError(f"unexpected answer: {e!r}")
+            out.append(Missing(str(e) if isinstance(e, ProviderError) else f"unexpected answer: {e!r}"))
+        if isinstance(out[-1], Missing):
+            return out + [Missing("not sent, because an option before it failed") for _ in jobs[len(out):]]
+    return out
 
 
 def _post(url: str, body: bytes, headers: dict, timeout: float = 300):
     req = urllib.request.Request(url, body, headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read())
+            raw = r.read()
+        try:
+            return json.loads(raw)
+        except ValueError:
+            raise ProviderError(f"{url.split('/')[2]} sent an answer that is not JSON; it may have been billed: check the provider's dashboard")
     except urllib.error.HTTPError as e:
         raw = e.read() or b"{}"
         try:
             return json.loads(raw)
         except ValueError:
             raise ProviderError(f"HTTP {e.code}: {raw[:400]!r}")
-    except OSError as e:  # network down, DNS, timeout: the request may not have been billed; check the provider's dashboard
-        raise ProviderError(f"request to {url.split('/')[2]} failed: {e}")
+    except NET_ERRORS as e:  # network down, DNS, timeout: nobody knows if the request was billed
+        raise ProviderError(f"request to {url.split('/')[2]} failed: {e}. It may have been billed: check the provider's dashboard")
 
 
 def _fetch(url: str, tries: int = 5) -> bytes:
@@ -53,7 +87,7 @@ def _fetch(url: str, tries: int = 5) -> bytes:
         try:
             with urllib.request.urlopen(url, timeout=120) as r:
                 return r.read()
-        except OSError:
+        except NET_ERRORS:
             if i == tries - 1:
                 raise
             time.sleep(3 * (i + 1))
@@ -99,7 +133,7 @@ class Runware:
             return RUNWARE_MODELS[m][0], RUNWARE_MODELS[m][1]
         return m, m
 
-    def generate(self, jobs: list[dict], width: int, height: int, model: str | None) -> list[Image]:
+    def generate(self, jobs: list[dict], width: int, height: int, model: str | None) -> list[Image | Missing]:
         key = _key("RUNWARE_API_KEY")
         air, label = self.resolve(model)
         tasks = []
@@ -114,18 +148,30 @@ class Runware:
             tasks.append(t)
         # one request, sent once: a retry with new task ids after a timeout could be billed twice
         res = _post(self.url, json.dumps(tasks).encode(), {"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
-        if res.get("errors"):
-            e = res["errors"][0]
-            raise ProviderError(f"Runware: {e.get('message')} ({e.get('parameter', '')}) {e.get('documentation', '')}")
-        by_task = {d["taskUUID"]: d for d in res.get("data", []) if d.get("imageURL")}
-        out = []
+        # a batch can hold pictures and errors side by side
+        errors = res.get("errors") or []
+        by_task = {d.get("taskUUID"): d for d in res.get("data") or []}
+        if errors and not by_task:
+            raise ProviderError(self._error(errors[0]))
+        out: list[Image | Missing] = []
         for t in tasks:
-            d = by_task.get(t["taskUUID"])
-            if not d:
-                raise ProviderError(f"Runware returned no image for task {t['taskUUID']}")
-            out.append(Image(_fetch(d["imageURL"]), "webp", d.get("cost"), air,
-                             {"model": f"{label} ({air}) on Runware", "seed": d.get("seed"), "taskUUID": t["taskUUID"]}))
+            tid = t["taskUUID"]
+            d = by_task.get(tid)
+            if not d or not d.get("imageURL"):
+                e = next((e for e in errors if e.get("taskUUID") == tid), None) or next((e for e in errors if not e.get("taskUUID")), None)
+                out.append(Missing(self._error(e) if e else f"Runware returned no image for task {tid}", air, d is not None, (d or {}).get("cost")))
+                continue
+            try:
+                data = _fetch(d["imageURL"])
+            except (*NET_ERRORS, ValueError) as e:
+                out.append(Missing(f"the download failed: {e}", air, True, d.get("cost"), d["imageURL"])); continue
+            out.append(Image(data, "webp", d.get("cost"), air,
+                             {"model": f"{label} ({air}) on Runware", "seed": d.get("seed"), "taskUUID": tid}))
         return out
+
+    @staticmethod
+    def _error(e: dict) -> str:
+        return f"Runware: {e.get('message')} ({e.get('parameter', '')}) {e.get('documentation', '')}"
 
 
 # ------------------------------------------------------------------------------------------------------------- OpenAI
@@ -154,11 +200,12 @@ class OpenAI:
         return round(det.get("text_tokens", 0) * OPENAI_PRICE["text_in"] + det.get("image_tokens", 0) * OPENAI_PRICE["image_in"]
                      + usage.get("output_tokens", 0) * OPENAI_PRICE["image_out"], 4)
 
-    def generate(self, jobs: list[dict], width: int, height: int, model: str | None) -> list[Image]:
+    def generate(self, jobs: list[dict], width: int, height: int, model: str | None) -> list[Image | Missing]:
         key = _key("OPENAI_API_KEY")
         m, _ = self.resolve(model)
-        size, out = self._size(width, height), []
-        for j in jobs:
+        size = self._size(width, height)
+
+        def one(j: dict) -> Image | Missing:
             if j.get("refs"):
                 fields = [("model", m), ("prompt", j["prompt"]), ("size", size), ("n", "1"), ("output_format", "webp"), ("quality", "medium")]
                 body, ctype = _multipart(fields, [("image[]", p) for p in j["refs"]])
@@ -170,12 +217,12 @@ class OpenAI:
             if res.get("error"):
                 raise ProviderError(f"OpenAI: {res['error'].get('message')}")
             d = (res.get("data") or [{}])[0]
-            if not d.get("b64_json"):
-                raise ProviderError("OpenAI returned no image")
             cost = self._cost(res.get("usage"))
-            out.append(Image(base64.b64decode(d["b64_json"]), "webp", cost, m,
-                             {"model": f"{m} (OpenAI)", "costEstimated": cost is not None, "size": size}))
-        return out
+            if not d.get("b64_json"):
+                return Missing("OpenAI returned no image", m, bool(res.get("usage")), cost)
+            return Image(base64.b64decode(d["b64_json"]), "webp", cost, m,
+                         {"model": f"{m} (OpenAI)", "costEstimated": cost is not None, "size": size})
+        return _one_by_one(jobs, one)
 
 
 def _multipart(fields: list[tuple[str, str]], files: list[tuple[str, Path]]) -> tuple[bytes, str]:
@@ -207,12 +254,12 @@ class Gemini:
         options = {"1:1": 1, "16:9": 16 / 9, "9:16": 9 / 16, "4:3": 4 / 3, "3:4": 3 / 4, "3:2": 1.5, "2:3": 2 / 3, "21:9": 21 / 9}
         return min(options, key=lambda k: abs(options[k] - r))
 
-    def generate(self, jobs: list[dict], width: int, height: int, model: str | None) -> list[Image]:
+    def generate(self, jobs: list[dict], width: int, height: int, model: str | None) -> list[Image | Missing]:
         key = _key("GEMINI_API_KEY", "GOOGLE_API_KEY")
         m, _ = self.resolve(model)
         price = float(os.environ.get("GEMINI_IMAGE_COST", "0.039"))
-        out = []
-        for j in jobs:
+
+        def one(j: dict) -> Image | Missing:
             parts: list[dict] = [{"text": j["prompt"]}]
             for p in j.get("refs") or []:
                 parts.append({"inline_data": {"mime_type": _mime(p), "data": base64.b64encode(p.read_bytes()).decode()}})
@@ -229,10 +276,11 @@ class Gemini:
                     if d and d.get("data"):
                         img = d
             if not img:
-                raise ProviderError(f"Gemini returned no image: {json.dumps(res)[:300]}")
+                # an answer without a picture still uses tokens, at a price the API does not say
+                return Missing(f"Gemini returned no image: {json.dumps(res)[:300]}", m, bool(res.get("usageMetadata")))
             ext = "webp" if "webp" in (img.get("mimeType") or img.get("mime_type") or "") else "png"
-            out.append(Image(base64.b64decode(img["data"]), ext, price, m, {"model": f"{m} (Gemini API)", "costEstimated": True}))
-        return out
+            return Image(base64.b64decode(img["data"]), ext, price, m, {"model": f"{m} (Gemini API)", "costEstimated": True})
+        return _one_by_one(jobs, one)
 
 
 PROVIDERS = {"runware": Runware, "openai": OpenAI, "gemini": Gemini}

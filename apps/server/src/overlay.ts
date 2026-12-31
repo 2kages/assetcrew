@@ -23,6 +23,8 @@ export interface OverlayData {
   archived: string[];
   entities: Record<string, EntityOv>;
   ui?: Record<string, Decision>;
+  /** review of maps, by map id */
+  maps?: Record<string, Decision>;
   /** organisation set in the studio (docs/organize.md): classification, merges, picks, archived UI items, dismissed suggestions */
   org?: { ui?: Record<string, OrgEntry>; entity?: Record<string, OrgEntry>; audio?: Record<string, OrgEntry>; dismissed?: string[] };
   /** review of design-system sections, by section id */

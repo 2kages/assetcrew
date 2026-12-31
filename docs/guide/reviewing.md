@@ -12,13 +12,13 @@ Do not approve, send back, choose, archive or change any note. Do not generate a
 1. In the game repo, run `assetcrew project which`. No project found: add `--project <id>` to every command; if you do not know the id, ask me. No `assetcrew` command: use `node <AssetCrew folder>/packages/cli/bin/assetcrew`. It prints a rules file and a server address. In the rules file, read "Checks" and "Review state". Use the `assetcrew` skill if you have it.
 2. List what waits:
    - `assetcrew redo --answered` (its lines with "answered" wait for me, the others wait for an agent) and `assetcrew entity ls --state pending`.
-   - Sounds and UI parts: read <server address>/audio, and `components` in <server address>/ui. Take what has the state "pending" and is not archived. If the studio is not running, say so and go on without them.
+   - Sounds, maps and UI parts: read <server address>/audio, <server address>/maps, and `components` in <server address>/ui. Take what has the state "pending" and is not archived. If the studio is not running, say so and go on without them.
    - `assetcrew approved` shows the approved version of each item. An item with a newer version is in the lists above too: "v02 is new, v01 stays approved", or `newer` in /audio and /ui. List those apart.
    If more than 20 animations wait, start with the answers to my notes and ask me how far to go.
 3. Look through the frames of each pending animation. Look for cut-off edges, sliding feet, a jump at the loop point, loose specks, and parts that come and go. The free `check` commands under "Checks" in the rules file measure some of this. If the version answers a note of mine, say whether the note is met. For a pending concept, say in one line how its options differ.
 4. Compare each of these animations with the chosen concept of its entity, with the `concept-match` skill. If you do not have it, read plugins/concept-match/skills/concept-match/SKILL.md in the AssetCrew folder. If its script cannot run, compare by eye. If no concept is chosen, skip this and say so. Keep your working pictures in a temp folder.
 5. Write what I should look at into `checks` in that version's meta.json, in the format of the rules file, with your own name in `by`. Replace only your own earlier entries. Change nothing else in an existing version. If the version has no folder of its own in the game repo, or `project which` prints another adapter than `native`, write nothing and tell me here.
-6. Report: at most 10 items to open first, the most important on top. For each: name, version, what to look at, which frames. Then how many others wait, and what you could not judge, for example sounds you cannot hear. Maps and 3D models have no Approve yet: leave them off the list.
+6. Report: at most 10 items to open first, the most important on top. For each: name, version, what to look at, which frames. Then how many others wait, and what you could not judge, for example sounds you cannot hear. 3D models have no Approve yet: leave them off the list.
 ```
 
 Paste it into your agent's terminal in the game repo, or into the studio [chat](chat.md). It generates nothing. It writes only its remarks, which you then see [beside **Approve**](#checks-beside-approve).
@@ -57,7 +57,7 @@ What you decide:
 
 - [Find what waits for you](#find-what-waits-for-you)
 - [Concepts](#concepts) and [the image viewer](#the-image-viewer)
-- [Animations](#animations) and [Compare](#compare)
+- [Animations](#animations), [Compare](#compare) and [On a map](#on-a-map)
 - [Sounds, music and voice](#sounds-music-and-voice), [Maps](#maps), [3D models](#3d-models), [Game UI](#game-ui)
 - [Archive and restore](#archive-and-restore)
 - [Filters, Inbox and bulk actions](#filters-inbox-and-bulk-actions)
@@ -91,7 +91,7 @@ A note an agent can work with names the place, the problem and the goal: "The la
 
 Good to know:
 
-- Sounds and UI parts show the note box after you send them back.
+- Sounds, maps and UI parts show the note box after you send them back.
 - A note alone does not send anything back. The state must be **Redo** for the item to be in `assetcrew redo`.
 - Approving closes the note. You can read closed notes of an entity under **History** on its page.
 - Only something new answers a request. If a v02 was already there when you sent v01 back, the item stays **Redo**. Your own image edit counts as something new.
@@ -142,7 +142,7 @@ If the new version is deleted, the item reads **Approved** again. Versions that 
 
 A note you write now is about v02. It becomes the request if you send v02 back, and it goes away if you keep v01. What you had written about v01 stays with v01.
 
-Sending back a newer version leaves an older approval alone too. Say v01 is approved and you send back the newer v02. Then v01 stays approved and keeps shipping: exports and `assetcrew approved` still list it. The page says so: "v01 stays approved and ships until you approve or choose another one." The item itself reads **Redo**, and **Pending review** once a new version has come. This holds for concepts, animations, sounds, and UI parts with several candidates. A UI part without candidates has only one set of files, so sending it back always ends its approval.
+Sending back a newer version leaves an older approval alone too. Say v01 is approved and you send back the newer v02. Then v01 stays approved and keeps shipping: exports and `assetcrew approved` still list it. The page says so: "v01 stays approved and ships until you approve or choose another one." The item itself reads **Redo**, and **Pending review** once a new version has come. This holds for concepts, animations, sounds, and UI parts with several candidates. A map or a UI part without candidates has only one set of files, so sending it back always ends its approval.
 
 The approval ends when you:
 
@@ -160,7 +160,7 @@ This part describes every review page and its controls. Read the section you nee
 
 ### Find what waits for you
 
-An agent can [list everything that waits](#reviewing-assets), including sounds and UI parts. To look for yourself:
+An agent can [list everything that waits](#reviewing-assets), including sounds, maps and UI parts. To look for yourself:
 
 - On **Overview**, click a yellow count in the **Kind × stage** table. The list opens with that filter set.
 - On an entity page, click **Next item to review**. It goes through the pending concept and animations of this entity, then opens the next entity.
@@ -232,12 +232,25 @@ The buttons v01, v02 and so on switch the version in the player. ★ marks the c
 
 | Control | Result |
 |---|---|
-| ⏸ / ▶ | Stop and play |
+| ⏸ / ▶ | Stop and play. |
+| ‹ / › | Stops the clip and goes one frame back or on |
 | Slider | Stops the clip and shows the frame you drag to |
-| 1× to 4× | Zoom |
-| ▦ / ◼ | Checkerboard or dark background |
+| 1× to 4× | Zoom. 1× fits the picture to the panel. |
+| **1:1** | Counts the zoom in the art's own pixels: at 1× each one is one pixel on the page, and 2×, 4× and 8× enlarge it by whole numbers, so all pixels of pixel art have the same size. Click it again to go back to the fitted view. |
+| ▦ / ◼ / ◻ | Checkerboard, dark or light background |
+| ⋯ | Opens the speed and the guides below. It is highlighted while one of them is on. |
 
-The text beside the slider shows the frame and the frame rate, for example `10/24 · 12fps`. The clip plays at the frame rate set for it, or at 12 frames per second when none is set; there is no speed control. The player repeats every clip, also one that plays once in the game. A video file has the controls of your browser instead.
+The text beside the slider shows the frame and the frame rate, for example `10/24 · 12fps`. The clip plays at the frame rate set for it, or at 12 frames per second when none is set. It repeats or plays once as in the game: the version's own `loop` setting counts, then the one of the animation. When neither says, it plays once. A clip that plays once holds its last frame for a moment, then starts again.
+
+Behind ⋯:
+
+| Control | Use it for |
+|---|---|
+| **1× / 0.5× / 0.25×** | Slow motion, for a jump at the loop point or a blow that is too quick to judge |
+| **Ghost frames** | Shows the previous frame in red and the next one in cyan behind the current one, so sliding feet and uneven steps stand out. The last and the first frame are neighbours only in a clip that repeats. |
+| **Anchor and ground line** | A cross on the feet point the game places the picture by, and the ground line through it. Look for feet that float or sink. It appears when the version has an anchor. |
+
+All of this only changes your view. Nothing is saved, and an approval does not depend on it. A video file has the controls of your browser instead.
 
 **Edit this frame** opens the frame on screen in the image editor. Saving makes a new version with that one image, not a corrected copy of the whole clip.
 
@@ -268,7 +281,7 @@ Compare needs at least two versions, or one version and a concept.
 | **Overlay** | Position and size. Both pictures lie on top of each other; the slider fades from the left one to the right one. |
 | **Blink** | Small differences. The two take turns, a little over half a second each. |
 
-Both versions run on one clock and start together. If one is shorter, it repeats, or holds its last frame when the animation plays once. The slider below stops both and moves both. Zoom and background also apply to both.
+Both versions run on one clock and start together. If one is shorter, it repeats, or holds its last frame when it plays once. When neither repeats, both hold their last frame for a moment and start again. The controls below are those of the [player](#player) and apply to both sides. The ghost frames and the anchor are there in **Side by side**.
 
 **Overlay** and **Blink** work with frames and still images. With a video or a 3D model on one side, you only get side by side, and each side has its own controls.
 
@@ -276,7 +289,7 @@ Both versions run on one clock and start together. If one is shorter, it repeats
 
 In **Overlay** and **Blink** you can move the left picture:
 
-- Drag it. On a touch screen, do this at 1× zoom.
+- Drag it. On a touch screen, do this at 1× zoom with **1:1** off.
 - Or click it once and use the arrow keys. Hold Shift for bigger steps.
 - **Mirror** flips it, for when the two face opposite ways.
 - **Size of** makes it larger or smaller.
@@ -309,6 +322,19 @@ The concept is marked **to compare with**. It has no buttons here; you decide on
 
 To look at options next to each other, use the round on the entity page. **Compare** appears for concepts when a new round answers one you sent back. It opens the old and the new option. To see others, change the lists at the top.
 
+### On a map
+
+A checkerboard does not show whether a character reads against the ground, or how large it looks in the scene. Click **On a map** on an animation row, or in the **Concept** block for the option its header is about. The asset stands on one of the project's maps and plays there. An animation that plays once starts again after a short pause.
+
+<img src="../media/clip-on-a-map.webp" width="100%" alt="The fox archer is dragged along a forest path on a painted map, then a shadow wolf is placed near it">
+
+- **Place it**: drag it, or use the arrow keys (hold Shift for bigger steps). It stands on the version's `anchor`, or on the bottom centre of the subject when there is none.
+- **Size**: the height of the subject as a share of the map's height. The studio does not know the scale of your game, so you set it; this browser remembers it for each entity.
+- **Mirror** turns it to face the other way.
+- **Beside it** adds a second entity, to compare sizes. Its badge shows the review state of what you see. Drag that one too, or choose which of the two the arrow keys, size and mirror are for.
+
+It is only a look: nothing is approved or written to the game. The button is missing for videos and 3D models, and in a project without maps. A concept with a painted background keeps that background here.
+
 ### Sounds, music and voice
 
 Open **Audio**. Each row is one sound, with its versions and takes.
@@ -333,7 +359,9 @@ After a new version answers your request, **Compare** lists the takes of the old
 
 Open **Maps** and click a map in the list. Click the map itself for the image viewer. If the project has layers or build spots, you can switch them on and off below the map.
 
-Maps have no **Approve** or **Send back** yet. A map stays **Pending review** and is never in `assetcrew approved`, so tell your agent which maps to copy into the game. To ask for a change, click **@** on the map and write to an agent.
+**Approve**, **Send back** and the note work as for other assets. An approved map is in `assetcrew approved`, and one you send back is in `assetcrew redo` with your note. The list above the maps filters them by state.
+
+A map has one file and no versions, so there is nothing to compare. When an agent replaces the file, the map reads **Pending review** again and says why: the approved file was overwritten, or your request was answered. Sending an approved map back always ends its approval. If you want to keep the old picture, ask for the new one under another id. The approval covers the picture and its layers, not build spots or routes.
 
 **Open map editor** lets you put numbered markers on the picture. They are not saved.
 
@@ -341,7 +369,7 @@ Maps have no **Approve** or **Send back** yet. A map stays **Pending review** an
 
 An entity with a 3D file has a **Model** block. In the demo, open **Lantern Shrine**. Drag to turn the model and scroll to zoom. If the file has an animation, it plays.
 
-Models cannot be approved yet either. They stay **Pending review**. This is why **Next item to review** can open an entity where nothing is left for you to decide.
+Models cannot be approved yet. They stay **Pending review**. This is why **Next item to review** can open an entity where nothing is left for you to decide.
 
 A `.glb` file used as an animation version is different: it is in an animation row, so you can approve it there.
 

@@ -24,6 +24,12 @@ export function costLogPath({ file, entityDir, out, cwd = process.cwd() }) {
   return path.join(base, "costs.jsonl");
 }
 
+/** True when the log already has the line of this paid call. */
+export function isLogged(file, { at, model }) {
+  if (!fs.existsSync(file)) return false;
+  return fs.readFileSync(file, "utf8").split("\n").some((l) => { try { const r = JSON.parse(l); return r.at === at && r.model === model; } catch { return false; } });
+}
+
 /** Append {at, model, out, cost}. `out` is relative to the current folder, never absolute. */
 export function logCost(file, { at, model, out, cost }) {
   const abs = path.resolve(out), rel = path.relative(process.cwd(), abs);

@@ -102,7 +102,7 @@ paths:
 | a map | the map file | the map |
 | a UI component | all its files, its description, and where the game's design system is | its first image |
 
-A mention also carries the review state, the chosen version and your review note. Maps have no note and no versions. For a sound, write which take you mean, because the mention covers all of them.
+A mention also carries the review state, the chosen version and your review note. Maps have no versions. For a sound, write which take you mean, because the mention covers all of them.
 
 A frame-based animation arrives as one picture and a folder path. The agent has to open the other frames itself. Ask for that when the question is about motion.
 

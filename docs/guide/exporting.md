@@ -34,7 +34,7 @@ Then start the game and look at the animations: size, feet on the ground, loops.
 | Job | What to say |
 |---|---|
 | Export again after new approvals | "Run our AssetCrew import script. Tell me what was exported, what was skipped, and what is no longer approved. Delete nothing." |
-| Sounds and UI parts too | "Extend our import script: copy the approved sounds and UI parts from `assetcrew approved --json` to where the game loads them. Copy nothing that is not in that list. Record each item's `pick` and `rev`, skip what has not changed, and stop if an item has `missing` files. Read "Out: import approved assets into the game" in the rules file that `assetcrew project which` prints." |
+| Sounds, maps and UI parts too | "Extend our import script: copy the approved sounds, maps and UI parts from `assetcrew approved --json` to where the game loads them. Copy nothing that is not in that list. Record each item's `pick` and `rev`, skip what has not changed, and stop if an item has `missing` files. Read "Out: import approved assets into the game" in the rules file that `assetcrew project which` prints." |
 | Check before a release | "Compare `assetcrew approved --json` with the imported.json of the last export. List animations that are newer, missing or no longer approved. Change nothing." |
 | Smaller files | "Add `--image webp --quality 90` to our import script and run it once with `--force`. Make the game load the .webp files, and check that it still builds. Tell me the sizes before and after, and which .png files are no longer used. Delete nothing." |
 | One quick test | "Run `assetcrew tool run spritesheet/export-sprite-sheet` on the idle of bramble, v01, for Godot, and tell me where the files are." |
@@ -48,7 +48,7 @@ Then start the game and look at the animations: size, feet on the ground, loops.
 - [Load them in your engine](#load-them-in-your-engine)
 - [What is not exported](#what-is-not-exported)
 - [Why something is missing](#why-something-is-missing)
-- [Do it yourself](#do-it-yourself): [list](#list-what-is-approved), [animations](#export-animations-as-sprite-sheets-by-hand), [other files](#import-concepts-sounds-and-ui-parts-by-hand)
+- [Do it yourself](#do-it-yourself): [list](#list-what-is-approved), [animations](#export-animations-as-sprite-sheets-by-hand), [other files](#import-concepts-sounds-maps-and-ui-parts-by-hand)
 - [Tools for one asset](#tools-for-one-asset)
 
 ## What the export writes
@@ -110,7 +110,7 @@ With `--engine grid`, every frame has a cell of the same size and each animation
 
 ## What is not exported
 
-- Maps and 3D models. They have no approval in the studio, so they are never in the list. Tell your agent which ones to copy from `asset-studio/maps/` and `asset-studio/entities/<id>/model/`.
+- 3D models. They have no approval in the studio, so they are never in the list. Tell your agent which ones to copy from `asset-studio/entities/<id>/model/`.
 - The design system. You can approve its sections, but they are not in the list.
 - Video and 3D animation versions. `assetcrew approved` lists them once approved. The sprite sheet exporter skips them and says so. Your import script can copy them as files.
 
@@ -149,12 +149,13 @@ concept  bramble             r2/A          asset-studio/entities/bramble/concept
 anim     bramble/idle        v01           asset-studio/entities/bramble/anim/idle/v01/ (29 files)
 audio    arrow-shot          v02:A         asset-studio/audio/sound/arrow-shot/v02/A.ogg
 ui       icon/ember          all variants  asset-studio/ui/icon/ember.png
-21 approved in …/examples/lanternwood · not approved: concept 3, anim 6, audio 6, ui 5
+map      mossbridge-hollow   current       asset-studio/maps/mossbridge-hollow.webp
+22 approved in …/examples/lanternwood · not approved: concept 3, anim 6, audio 6, ui 5, map 1
 ```
 
 A version you approved stays in the list when a newer one comes or you send that back, until you approve or choose another: [what an approval covers](reviewing.md#what-an-approval-covers).
 
-Add `--type concept`, `anim`, `audio` or `ui` for one type only. Add `--json` for a manifest a script can read. While the studio runs, the same data is at `http://127.0.0.1:8790/api/p/lanternwood/approved`.
+Add `--type concept`, `anim`, `audio`, `ui` or `map` for one type only. Add `--json` for a manifest a script can read. While the studio runs, the same data is at `http://127.0.0.1:8790/api/p/lanternwood/approved`.
 
 Each item has its `type` and `id`, the approved version (`pick`), full paths in `files`, and a `rev` that changes when you approve the same version again with other files. Animations also carry `slot`, `fps`, `anchor` (where the feet are) and `loop`. All fields are described in [sync.md](../sync.md#out-import-approved-assets-into-the-game).
 
@@ -171,7 +172,7 @@ It lists what it would pack. In the demo that is 8 animations in 6 atlases. Remo
 
 Useful options: `--image webp --quality 90` for smaller files, `--scale 0.5` for half size, and `--loop walk` or `--once attack` to set whether a slot loops. `--help` lists them all.
 
-### Import concepts, sounds and UI parts by hand
+### Import concepts, sounds, maps and UI parts by hand
 
 These are single files, so a small script is enough. Your agent can write one that fits your game. This one works as it is, or as a starting point: save it in your game as `tools/import-approved.mjs`. It needs Node and no packages.
 
@@ -179,7 +180,7 @@ These are single files, so a small script is enough. Your agent can write one th
 <summary>tools/import-approved.mjs</summary>
 
 ```js
-// Copies approved concepts, sounds and UI parts into the game.
+// Copies approved concepts, sounds, maps and UI parts into the game.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -224,7 +225,7 @@ assetcrew approved --project lanternwood --json > approved.json
 node tools/import-approved.mjs approved.json assets/imported
 ```
 
-With the demo's first state it prints `13 copied, 0 unchanged`. Run it again and it prints `0 copied, 13 unchanged`. You get `assets/imported/concept/bramble.webp`, `assets/imported/audio/arrow-shot.ogg`, `assets/imported/ui/icon/ember.png` and so on, plus `imported-files.json`, this script's own record. It is not the `imported.json` of the sprite sheet exporter, so both can use the same folder.
+With the demo's first state it prints `14 copied, 0 unchanged`. Run it again and it prints `0 copied, 14 unchanged`. You get `assets/imported/concept/bramble.webp`, `assets/imported/audio/arrow-shot.ogg`, `assets/imported/ui/icon/ember.png` and so on, plus `imported-files.json`, this script's own record. It is not the `imported.json` of the sprite sheet exporter, so both can use the same folder.
 
 - The file name does not contain the version or take, so your game code stays the same. Approve another take of `arrow-shot`, run both commands again, and `audio/arrow-shot.ogg` is replaced. Only a different file type (`.wav` instead of `.ogg`) changes the name.
 - The script does not delete. When a file is no longer used, for example because you took the approval back, the next run names it once and leaves it for you to remove.

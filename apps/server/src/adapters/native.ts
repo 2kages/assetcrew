@@ -318,7 +318,7 @@ export function nativeAdapter(cfg: ProjectConfig): StorageAdapter {
   const kindDef = (id: string) => cfg.kinds.find((k) => k.id === id);
 
   const rounds = (e: EntityAcc): ConceptRound[] => [...e.concept].sort((a, b) => a[0] - b[0]).filter(([, r]) => r.files.length).map(([n, r]) => ({
-    id: `r${n}`, round: n, path: r.dir, prompt: r.meta?.prompt, model: r.meta?.model, cost: r.meta?.cost, note: r.meta?.note, time: r.meta?.time,
+    id: `r${n}`, round: n, path: r.dir, prompt: r.meta?.prompt, model: r.meta?.model, cost: num(r.meta?.cost), note: r.meta?.note, time: r.meta?.time,
     options: r.files.sort((a, b) => natural(a.rel, b.rel)).map((f) => {
       const rel = cache!.cat.baseRel(f.rel); return { key: f.v.key ?? stripExt(path.posix.basename(f.rel)), url: url(rel), path: rel };
     }),
@@ -331,7 +331,7 @@ export function nativeAdapter(cfg: ProjectConfig): StorageAdapter {
     const type: VersionInfo["media"]["type"] = kinds.has("glb") ? "glb" : kinds.has("mp4") || kinds.has("webm") ? "video" : rels.length > 1 ? "frames" : "image";
     const pickUrls = type === "glb" ? rels.filter((r) => ext(r) === "glb") : type === "video" ? rels.filter((r) => /^(mp4|webm)$/.test(ext(r))) : rels;
     const checks = readChecks(v.meta?.checks);
-    return { id, model: v.meta?.model, note: v.meta?.note, time: v.meta?.time, cost: v.meta?.cost, path: v.dir, ...(checks ? { checks } : {}),
+    return { id, model: v.meta?.model, note: v.meta?.note, time: v.meta?.time, cost: num(v.meta?.cost), path: v.dir, ...(checks ? { checks } : {}),
       media: { type, urls: pickUrls.map(url), fps: v.meta?.fps ?? (type === "frames" ? 12 : undefined), anchor: v.meta?.anchor,
         ...(typeof v.meta?.loop === "boolean" ? { loop: v.meta.loop } : {}) } };
   });

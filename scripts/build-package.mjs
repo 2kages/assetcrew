@@ -31,6 +31,11 @@ if (!o.web) {
   if (code) fail("the web app did not build");
 }
 if (!fs.existsSync(path.join(WEB, "index.html"))) fail(`no built web app in ${WEB}`);
+// written by apps/web/licenses.ts; the package gives out other people's code, so every license text must be there
+const LICENSES = "THIRD_PARTY_LICENSES.txt";
+if (!fs.existsSync(path.join(WEB, LICENSES))) fail(`no ${LICENSES} in ${WEB}: build the web app again`);
+const unlicensed = [...fs.readFileSync(path.join(WEB, LICENSES), "utf8").matchAll(/^-{80}\n(.*)\n.*\n\nLICENSE TEXT NOT FOUND$/gm)].map((m) => m[1]);
+if (unlicensed.length) fail(`no license text for ${unlicensed.join(", ")} (see apps/web/licenses.ts)`);
 
 // Only files git knows (or would add) are considered, so nothing private or left over on this machine is packed.
 const ls = spawnSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20 });

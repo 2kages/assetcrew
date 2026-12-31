@@ -59,7 +59,7 @@ function facts(st: Studio, m: MentionRef): { kind?: string; id: string; slot?: s
     }
     case "map": {
       const mp = st.maps().find((x) => x.id === m.id); if (!mp) throw new MentionError(`unknown map ${m.id}`);
-      return { kind: "map", id: mp.id, state: mp.state, pick: "current", paths: [mp.path, ...(mp.image ? [st.relOf(mp.image)] : [])], thumbUrl: mp.image ?? mp.thumb };
+      return { kind: "map", id: mp.id, state: mp.state, pick: "current", review: reviewNote(mp), paths: [mp.path, ...(mp.image ? [st.relOf(mp.image)] : [])], thumbUrl: mp.image ?? mp.thumb };
     }
     case "ui": {
       const kit = st.ui(); const c = kit.components.find((x) => x.id === m.id) ?? kit.components.find((x) => x.members?.includes(m.id)); if (!c) throw new MentionError(`unknown ui component ${m.id}`);

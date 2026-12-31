@@ -143,11 +143,11 @@ def http_json(url: str, timeout: float = 5.0):
 
 # ---------------------------------------------------------------------------------------------------------------- costs
 def log_cost(path: str, model: str, cost: float | None, out: str, extra: dict | None = None):
-    """Append one line per paid call to a costs.jsonl ({at, model, cost, out})."""
+    """Append one line per paid call to a costs.jsonl ({at, model, cost, out}). `cost` is null when the provider gave no price."""
     p = Path(path).expanduser()
     p.parent.mkdir(parents=True, exist_ok=True)
     with p.open("a", encoding="utf-8") as f:
-        f.write(json.dumps({"at": now_iso(), "model": model, "cost": round(float(cost or 0), 6), "out": out, **(extra or {})}) + "\n")
+        f.write(json.dumps({"at": now_iso(), "model": model, "cost": None if cost is None else round(float(cost), 6), "out": out, **(extra or {})}) + "\n")
 
 
 def cost_log_path(arg: str | None, proj: Project) -> str:

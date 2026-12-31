@@ -1,57 +1,123 @@
-# AssetCrew
-
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
-选中素材，告诉智能体要改什么。只交付你批准过的内容。
+<p align="center">
+  <img src="docs/media/banner.webp" width="100%" alt="AssetCrew，评审 AI 智能体制作的游戏美术、动画和音频的工作台。狐狸弓箭手被框选并已批准，苔藓骑士正被 @ 提及，暗影狼被退回，批注写着：脚在打滑">
+</p>
 
-<a href="docs/media/assetcrew.mp4"><img src="docs/media/assetcrew.gif" width="100%" alt="在聊天中提及一段行走循环并指出问题，智能体修好后，新版本经过对比并获得批准。随后同时提及两个角色，智能体画出其中一个骑着另一个的画面"></a>
+<p align="center">
+  <b>选中素材，告诉智能体要改什么。只交付你批准过的内容。</b><br>
+  一个在本地运行的 Web 应用，供你和 Claude Code、Codex、Antigravity 或其他智能体 CLI 一起使用。免费、开源。<br>
+  演示不需要账号，也不需要 API 密钥。
+</p>
 
-可以先[试用在线演示](https://assetcrew.2kages.com/)（你的改动只保存在自己的浏览器里），也可以直接看[快速开始](#快速开始)，或者阅读[指南](docs/README.md)。
+<p align="center">
+  <a href="https://assetcrew.2kages.com/"><b>试用在线演示</b></a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#它能做什么">它能做什么</a> ·
+  <a href="#同一个工作台里的四款游戏">游戏</a> ·
+  <a href="#向智能体提要求">可以怎么说</a> ·
+  <a href="#指南">指南</a> ·
+  <a href="#已知限制">已知限制</a>
+</p>
 
-> [!TIP]
-> **最快的方式：让智能体替你安装。** 把下面这段话粘贴到 Claude Code、Codex、Antigravity 或任何能执行命令的智能体里。你只需要查看和批准。
+<img src="docs/media/assetcrew.webp" width="100%" alt="狼的行走动画，两个版本并排播放。接着回放修改过程：在聊天中提及这段行走动画并指出问题，智能体修好后，新版本出现在旧版本旁边并获得批准">
+
+<p align="center">
+  这是一次真实的会话，只发了一条消息：<i>“脚在打滑。每只爪子都要踩实。”</i><br>
+  大约七分半钟后，新版本就出来了。智能体是在已有的帧上修的，所以没有重新生成任何内容，也没有花钱。
+</p>
+
+<p align="center">
+  AssetCrew 原本是为我们自己的游戏做的：<a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme"><b>Overcleave</b></a> 可以直接在浏览器里玩，<b>Titan Blood</b> 可以在 <a href="https://apps.apple.com/app/titan-blood-td/id6829691445">App Store</a> 或 <a href="https://play.google.com/store/apps/details?id=com.titanbloodtd.game">Google Play</a> 下载，<br>
+  One Sword Sect 和 Land of Twenty Shrines 可以<a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list"><b>加入愿望单</b></a>。
+</p>
+
+## 快速开始
+
+**让智能体替你安装。** 把下面这段话粘贴到 Claude Code、Codex、Antigravity 或任何能执行命令的智能体里。你只需要查看和批准。
 
 ```text
 Set up AssetCrew for me: https://github.com/2kages/assetcrew
-Clone it, read docs/guide/getting-started.md and follow the prompt at its top: install it, link the
-`assetcrew` command and the skills, start the studio in the background, and check that it answers.
-Then ask me for the folder of my game and bring it in as docs/guide/your-game.md says. Do not move or
-rename anything in my game, do not approve anything, and ask before you spend money.
+Clone it, read docs/guide/getting-started.md and follow the prompt at its top:
+install it, link the `assetcrew` command and the skills, start the studio in the
+background, and check that it answers.
+Then ask me for the folder of my game and bring it in as docs/guide/your-game.md
+says. Do not move or rename anything in my game, do not approve anything, and ask
+before you spend money.
 At the end give me the address and tell me what to look at first.
 ```
 
-智能体产出游戏美术的速度，比任何人看图的速度都快。但判断好坏仍然要靠人：脚有没有打滑？这个 Boss 放在这款游戏里合不合适？十个版本里到底选哪一个？在很长的聊天记录里，这些答案很快就被新消息顶走了，一周后谁也说不清当初批准的是哪个文件。
+**或者手动安装。** 你需要 Node.js 22 或更高版本，以及 pnpm。
 
-AssetCrew 是一个在本地运行的 Web 应用，你和智能体在这里处理同一批素材。所有版本都在同一个页面上，旁边就是与 Claude Code、Codex、Antigravity 或其他智能体 CLI 的聊天面板。你的批注、选择和批准记录都跟着素材走。
+```sh
+git clone https://github.com/2kages/assetcrew.git
+cd assetcrew
+pnpm install
+pnpm start
+```
+
+打开 <http://127.0.0.1:8790>，会看到演示游戏 Lanternwood 的评审正进行到一半：英雄角色已经批准，一段行走循环的新版本在等你看，一段攻击动画已带着批注退回，还有一些音频待评审。
 
 ## 它能做什么
 
-**在聊天中提及一个或多个素材。** 在任意概念图、动画、音频、地图或 UI 部件上按 `@`，智能体就会收到文件路径、评审状态、你的批注，有图片的还会附上图片。如果是概念图方案或动画，它还会知道你当时看的具体是哪个版本。你也可以提及两个素材，提一个两者都要用到的要求，比如“画 Fennick 骑着 Thornhound”。不用粘贴路径，也不用说“昨天那批里的第二张”。
+智能体产出游戏美术的速度，比任何人看图的速度都快。但判断好坏仍然要靠人：脚有没有打滑？这个 Boss 放在这款游戏里合不合适？十个版本里到底选哪一个？在很长的聊天记录里，这些答案很快就被新消息顶走了。AssetCrew 把所有版本放在同一个页面上，旁边就是聊天面板，你的批注和批准记录都跟着素材走。
+
+### 在聊天中提及一个或多个素材
+
+在任意概念图、动画、音频、地图或 UI 部件上按 `@`，智能体就会收到文件路径、评审状态、你的批注，有图片的还会附上图片。你也可以提及两个素材，提一个两者都要用到的要求。
 
 <img src="docs/screenshots/chat.webp" width="100%" alt="智能体画的两个方案，内容是狐狸弓箭手骑着暗影狼，其中一个已批准；下面是一条提及了两个素材的后续消息">
 
-**评审只有人才能判断的东西。** 让一段动画的两个版本并排播放，时间轴保持同步。把动画叠在概念图上，或者让两者交替显示，看看设计丢了哪些细节。概念图的各个方案可以并排看，重画的图也可以和你退回的那张对比。音频的多个备选可以逐条试听。工具测出的结果（比如哪些帧的画面被裁掉了一部分）会显示在 Approve 按钮旁边，但绝不会替你做决定。看完后可以批准，也可以写上批注退回。批注会一直留在素材上，直到你批准某个版本。`assetcrew redo` 可以把它交给任何智能体，新版本会出现在你退回的版本旁边。
+<p align="center"><i>“画 Fennick 骑着 Thornhound。2 个方案。”</i>一条消息，两张图，2 分 10 秒，0.14 美元。<a href="docs/guide/chat.md">聊天功能的用法</a></p>
+
+### 看清动作哪里不对
+
+用四分之一速度播放，逐帧查看，还可以打开前后帧的残影。参考线标出脚应该踩在哪里。工具测出的结果会显示在 Approve 按钮旁边，但绝不会替你做决定。
+
+<img src="docs/media/clip-player.webp" width="100%" alt="一段行走循环放慢到四分之一速度，前一帧显示为红色，后一帧显示为青色，随后脚下出现一条参考线">
+
+### 叠在概念图上对比
+
+两个版本按同一条时间轴播放，可以并排、叠加，也可以交替闪现。拿动画和概念图这样比一比，就能看出设计在制作过程中丢了哪些细节。
 
 <img src="docs/media/clip-overlay.webp" width="100%" alt="一段待机动画先与概念图并排，再叠在概念图上，最后两者交替显示">
 
-**直接用上专为游戏素材准备的技能和工具。** 它们随仓库一起提供。[安装技能](#在智能体的终端里使用)只需一次，之后你的智能体在聊天和终端里都能使用它们：
+<p align="center"><a href="docs/guide/reviewing.md">所有可以检查的内容和检查方法</a></p>
 
-- [`concept-art`](plugins/concept-art/)：按你的游戏风格绘制角色、敌人、道具、地图和 UI 部件，提供 A、B、C 三个方案，也能画转面图
-- [`sprite-animation`](plugins/sprite-animation/)：从一张角色图生成透明背景的待机、行走或攻击序列帧，并检查脚底漂移、循环接缝和抠像残边
-- [`game-audio`](plugins/game-audio/)：音效备选、循环音乐和语音台词
-- [`concept-match`](plugins/concept-match/)：由智能体列出动画保留、改动或丢失了哪些设计细节
-- [`spritesheet`](plugins/spritesheet/)：为 Phaser、PixiJS、Godot 和 Unity 生成图集和数据
-- [`image-tools`](plugins/image-tools/)：WebP 转换、PNG 压缩、缩放、裁边
+### 放到你的地图上看
 
-`concept-art`、`sprite-animation` 和 `game-audio` 使用你自己的密钥调用付费 API 来生成内容。一张概念图的费用从不到 1 美分到约 0.07 美元不等，一个短动画片段约 0.08 到 0.40 美元。其他插件免费，在本地运行；`concept-match` 会用到你的智能体。
+在棋盘格背景上看着没问题的角色，放进场景里可能就看不清了。把它放到你的一张地图上，拖到合适的位置，调好大小，再在旁边放上第二个角色。
 
-**只交付批准过的文件。** `assetcrew approved` 会列出这些文件，供你的导入脚本使用；`export-approved` 只把已批准的动画打包成精灵表。智能体收到的指示是绝不批准任何素材，这一步由你来点。
+<img src="docs/media/clip-on-a-map.webp" width="100%" alt="在一张手绘地图上，狐狸弓箭手沿着林间小路被拖动，随后一只暗影狼被放到它附近">
 
-工作台在你自己的电脑上运行，不需要账号。游戏仓库里的新文件来自你的智能体，而不是工作台；工作台把评审状态存在它自己的文件夹里。除非你使用聊天功能，或使用会调用在线 API 的生成工具，否则不会上传任何内容。没有智能体 CLI 时，聊天面板是空的，其余功能照常可用。
+### 退回，或者交付
+
+批注会一直留在素材上，直到你批准某个版本。`assetcrew redo` 可以把它交给任何智能体，新版本会出现在你退回的版本旁边。`assetcrew approved` 会列出已批准的文件，供你的导入脚本使用。智能体收到的指示是绝不批准任何素材，这一步由你来点。
+
+### 直接用上专为游戏素材准备的技能
+
+它们随仓库一起提供，在聊天和智能体的终端里都能使用。
+
+| 技能 | 你会得到 | 费用 |
+|---|---|---|
+| [`concept-art`](plugins/concept-art/) | 按你的游戏风格绘制的角色、敌人、道具、地图和 UI 部件，提供 A、B、C 三个方案 | 每张图从不到 1 美分到约 0.07 美元；用其他工具出图则[不花钱](docs/guide/generating.md#no-api-key) |
+| [`sprite-animation`](plugins/sprite-animation/) | 从一张角色图生成透明背景的待机、行走或攻击序列帧，并检查脚底漂移、循环接缝和抠像残边 | 每个片段约 0.08 到 0.40 美元；用你自己的视频片段则不花钱 |
+| [`game-audio`](plugins/game-audio/) | 音效备选、循环音乐和语音台词 | 付费 API；用你自己的录音则不花钱 |
+| [`concept-match`](plugins/concept-match/) | 动画保留、改动或丢失了哪些设计细节 | 会用到你的智能体 |
+| [`spritesheet`](plugins/spritesheet/) | 用于 Phaser、PixiJS、Godot 和 Unity 的图集和数据 | 免费，本地运行 |
+| [`image-tools`](plugins/image-tools/) | WebP 转换、PNG 压缩、缩放、裁边 | 免费，本地运行 |
+
+付费调用使用你自己的密钥，加上 `--dry-run` 可以先看请求内容和费用估算。已经在用别的生成工具？一段提示词就能[把它的产出导入进来](docs/guide/generating.md#bring-output-from-another-generator)评审。
+
+### 观看完整流程（有声）
+
+https://github.com/user-attachments/assets/cfc41045-c9d8-4f86-8007-0122cbfffde2
+
+<p align="center">49 秒，真实的 Claude Code 会话；打字部分加速，等待部分剪掉。配乐是演示游戏的主题曲。<a href="docs/media/assetcrew.mp4">视频文件</a></p>
 
 ## 同一个工作台里的四款游戏
 
-一款塔防、一款像素风卡牌构筑、一款老虎机 Roguelite 和一款 3D 动作 RPG，都在开发中，也都在这里评审素材。
+一款塔防、一款像素风卡牌构筑、一款老虎机 Roguelite 和一款 3D 动作 RPG，都在这里评审素材。
 
 <a href="docs/media/games.mp4"><img src="docs/media/games.webp" width="100%" alt="依次打开 Titan Blood、Overcleave、Land of Twenty Shrines 和 One Sword Sect，每款游戏都在对比两个版本或播放一个 3D 动画片段"></a>
 
@@ -66,11 +132,11 @@ AssetCrew 是一个在本地运行的 Web 应用，你和智能体在这里处�
 </tr>
 </table>
 
-更多图片和片段见[案例展示](docs/showcase.md)。这些游戏由 2kages 制作，可以到 [2kages.com](https://2kages.com/?utm_source=assetcrew&utm_medium=readme) 游玩或加入愿望单。
+更多图片和片段见[案例展示](docs/showcase.md)。这些游戏由 [2kages](https://2kages.com/?utm_source=assetcrew&utm_medium=readme) 制作。
 
 ## 演示项目中的三个成果
 
-演示游戏 Lanternwood 是用 AI 工具制作的。下面每段提示词都是描述主体的部分，复制自图片旁边的 `round.json`。实际生成时，前面会加上游戏统一的风格提示词，每个方案再各加一行自己的描述。
+用 `concept-art` 和模型 `gemini-nano-banana-2.1` 制作。下面的文字是每段提示词中描述主体的部分，复制自图片旁边的 `round.json`；实际生成时，前面会加上游戏统一的风格提示词。
 
 <table>
 <tr>
@@ -92,34 +158,7 @@ AssetCrew 是一个在本地运行的 Web 应用，你和智能体在这里处�
 <td valign="top"><sub>The Hollow Stag: a towering boss creature, a stag made of living shadow with enormous branching antlers hung with dead, unlit lanterns and cobwebs; a hollow ribcage with a faint violet ember inside; long thin legs; ancient and majestic, the lord of the Gloam.</sub></td>
 <td valign="top"><sub>Firefly Hive: a defense tower made from a hollow tree stump with round windows, a swarm of glowing fireflies circling it, mushroom shelves on the side, a little wooden lookout platform on top.</sub></td>
 </tr>
-<tr>
-<td valign="top"><sub>Option B: hood down showing large ears, a lantern hanging from the bow tip, a short cape, one arrow nocked.</sub></td>
-<td valign="top"><sub>Option A: head lowered, antlers spreading wide like a dead tree canopy.</sub></td>
-<td valign="top"><sub>Option A: short and wide stump, many small round windows glowing amber.</sub></td>
-</tr>
-<tr>
-<td><sub>模型：<code>gemini-nano-banana-2.1</code></sub></td>
-<td><sub>模型：<code>gemini-nano-banana-2.1</code></sub></td>
-<td><sub>模型：<code>gemini-nano-banana-2.1</code></sub></td>
-</tr>
 </table>
-
-## 快速开始
-
-用智能体安装：粘贴[页首的提示词](#assetcrew)。手动安装：
-
-你需要 Node.js 22 或更高版本，以及 pnpm。支持 macOS 和 Linux。在 Windows 上自动化测试可以通过，但还没有人日常使用过，稳妥的选择是 WSL。
-
-```sh
-git clone https://github.com/2kages/assetcrew.git
-cd assetcrew
-pnpm install
-pnpm start
-```
-
-打开 <http://127.0.0.1:8790>，会看到 Lanternwood 的评审正进行到一半：英雄角色已经批准，一段行走循环的新版本在等你看，一段攻击动画已带着批注退回，还有一些音频待评审。演示不需要密钥，也不需要账号。
-
-![在 Lanternwood 演示中评审一个敌人的概念图方案](docs/screenshots/review.webp)
 
 ## 向智能体提要求
 
@@ -151,159 +190,31 @@ pnpm start
 | [导入你自己的游戏](docs/guide/your-game.md) | 新游戏，或已有自己文件夹结构的游戏 |
 | [设置与帮助](docs/guide/settings-and-help.md) | 配置、手机访问、备份、故障排查 |
 
-## 在工作台里与智能体聊天
-
-聊天面板运行的是你电脑上的智能体 CLI，用的是你自己的账号。输入 `@` 就能把素材连同路径和评审状态交给智能体，你在该素材上写的批注也会一并发过去。
-
-工作台会自动找到已安装的 CLI。在 **Settings → Chat agents** 中可以启用或停用、检查它们，修改启动命令，也可以添加其他支持 [Agent Client Protocol](https://agentclientprotocol.com) 的 CLI。
-
-| | 智能体 |
-|---|---|
-| 已通过真实聊天测试 | Claude Code、Codex、Antigravity、Grok、OpenCode |
-| 已列出，尚未测试 | Gemini、Cursor、Copilot、Qwen、Kimi、Goose、Kiro、Factory Droid、Auggie、Cline、Mistral Vibe、Amp |
-
-Claude Code 和 Codex 需要一个小型适配器，设置页面会替你安装。也可以使用 [Paseo](https://paseo.sh)，支持 Claude（可用多个账号）、Codex 和 Antigravity。在这里使用某个 CLI 之前，请先在终端里登录一次；如果检查提示它不支持该协议，请更新它。
-
-除非你选择其他模式，Claude Code、Antigravity 和 OpenCode 的会话默认会在操作前先询问。Codex 默认使用 **Work in its folder**（在自己的文件夹内工作）：在该文件夹内操作不会询问；涉及文件夹以外的任何内容（包括你的游戏）时，操作会被拦截，或先征求你的同意。其他 CLI 按各自的默认模式启动。工作台从不提供完全访问模式。不过，CLI 自身的设置仍可能允许它不经询问就操作。
-
-[与智能体聊天](docs/guide/chat.md)介绍了配置方法、示例消息，以及智能体会收到哪些内容。
-
 ## 在智能体的终端里使用
 
-先安装技能，让智能体知道文件该放在哪里。在你的游戏仓库里运行下面其中一种命令。
-
-任何能读取技能的智能体：
+在你的游戏仓库里运行下面其中一种命令。它会安装技能，让智能体知道文件该放在哪里。
 
 ```sh
-npx skills add 2kages/assetcrew
+npx skills add 2kages/assetcrew                 # 任何能读取技能的智能体
 ```
 
-它会列出六个技能：`assetcrew` 是必需的，其他的用于生成、对比或导出素材。加上 `--skill assetcrew` 就只安装这一个。
-
-Claude Code，通过它的插件市场安装：
-
 ```
-/plugin marketplace add 2kages/assetcrew
+/plugin marketplace add 2kages/assetcrew        # Claude Code
 /plugin install assetcrew@assetcrew
 ```
 
-`assetcrew` 命令来自你克隆的仓库。在 AssetCrew 文件夹里运行：
+`assetcrew` 命令来自你克隆的仓库：在那里运行一次 `pnpm run link-cli`。然后在你的游戏仓库里运行：
 
 ```sh
-pnpm run link-cli        # puts `assetcrew` in ~/.local/bin
-pnpm run install-skill   # optional: links the skills from the clone, so `git pull` updates them
+assetcrew redo              # 你退回的内容，附带批注和对应的文件
+assetcrew approved          # 游戏可以导入的内容；--json 输出绝对路径
 ```
 
-如果 `~/.local/bin` 不在 PATH 中，`link-cli` 会提示你。`install-skill` 会在 `~/.claude/skills` 和 `~/.agents/skills` 中创建链接，前提是 `~/.claude` 或 `~/.agents` 已经存在。
-
-然后在你的游戏仓库里运行：
-
-```sh
-assetcrew redo              # what you sent back, with the note and the file it is about
-assetcrew project which     # project id, layout, server URL
-assetcrew approved          # what the game may import; --json gives absolute paths
-```
-
-智能体从 `assetcrew redo` 开始工作。每次修改都会另存为新的轮次、版本或候选，绝不覆盖旧文件。之后该项会从列表中移除，在工作台里等你评审。批准不由智能体来做。
-
-地图和 3D 模型目前还没有批准功能，所以 `assetcrew approved` 不会列出它们。
-
-[在智能体的终端里工作](docs/guide/agent-workflow.md)完整演示了这个流程。智能体要遵守的全部规则见 [docs/sync.md](docs/sync.md)，HTTP API 见 [docs/contract.md](docs/contract.md)。
+每次修改都会另存为新的轮次或版本，绝不覆盖旧文件。[在智能体的终端里工作](docs/guide/agent-workflow.md)完整演示了这个流程。
 
 ## 导入你自己的游戏
 
-把素材放在游戏仓库的 `asset-studio/` 下，导入时就不需要任何配置：
-
-```
-asset-studio/
-  entities/<id>/entity.json                 {kind, names{en,vi}, group?, level?, fields{}}
-  entities/<id>/concept/r<N>/<KEY>.png      concept round N, options A/B/C  (+ round.json: prompt, model, cost)
-  entities/<id>/anim/<slot>/v<NN>/0001.png  frames, or one .mp4 / .webm / .glb  (+ meta.json: fps, anchor, model, cost)
-  entities/<id>/model/<name>.glb
-  audio/<sound|music|voice>/<id>/v<NN>/<take>.ogg
-  maps/<id>.png
-  ui/<group>/<name>.png  ·  ui/tokens.json  ·  design/design-system.yaml
-```
-
-在项目切换器中选择 **Import game**（导入游戏），选好文件夹，然后依次点击 **Check**（检查）和 **Import**（导入）。也可以在终端里检查文件夹：
-
-```sh
-assetcrew import scan /path/to/my-game
-```
-
-采用其他目录结构的游戏会先添加为草稿，再由智能体编写映射，把你的文件夹对应到工作台。你的文件不会被移动。具体步骤见[导入你自己的游戏](docs/guide/your-game.md)，确切规则见 [docs/import.md](docs/import.md)。[`examples/lanternwood`](examples/lanternwood) 是标准目录结构的完整示例。
-
-素材很多的游戏可以按类别、功能和标签整理，新增内容会进入 Inbox（收件箱）。详见 [docs/organize.md](docs/organize.md)。
-
-<img src="docs/screenshots/organize.webp" width="720" alt="按类别和功能分组的游戏 UI 部件，带有标签和 Inbox">
-
-## 插件
-
-插件可以添加处理素材的工具或智能体技能，也可以为采用自有文件格式的游戏添加适配器。以下插件随仓库提供：
-
-| 插件 | 添加的功能 |
-|---|---|
-| [`concept-art`](plugins/concept-art/) | 技能：按游戏风格生成多轮概念图、细化稿、转面图、地图和 UI 部件 |
-| [`game-audio`](plugins/game-audio/) | 技能：音效备选、循环音乐和语音台词 |
-| [`sprite-animation`](plugins/sprite-animation/) | 技能：把一张角色图或你自己的视频片段变成透明背景的序列帧，并检查脚底漂移、循环接缝和抠像残边 |
-| [`concept-match`](plugins/concept-match/) | 技能：对比动画和它的概念图，差异显示在 Approve 旁边 |
-| [`spritesheet`](plugins/spritesheet/) | 工具和技能：把序列帧打包成图集，并生成 Phaser 3、PixiJS、Godot 4、Unity 或普通网格所用的数据 |
-| [`image-tools`](plugins/image-tools/) | 工具：WebP 转换、PNG 压缩、缩放、裁边 |
-
-`concept-art`、`game-audio` 和 `sprite-animation` 可以用你的密钥调用付费 API。它们的 README 列出了价格；加上 `--dry-run` 会打印请求内容和费用估算，但不会发送请求。
-
-可以在 **Tools** 页面运行工具，也可以在工作台运行期间从终端运行：
-
-```sh
-assetcrew tool ls
-assetcrew tool run spritesheet/export-sprite-sheet --project lanternwood --entity bramble --slot attack
-```
-
-要一次导出所有已批准的动画，请在 AssetCrew 文件夹里运行：
-
-```sh
-node plugins/spritesheet/scripts/export-approved.mjs --project lanternwood --engine phaser --out /path/to/my-game/anim
-```
-
-通过 **Settings → Plugins → Add folder** 添加你自己的插件。插件以你的用户权限运行，所以添加之前请先读一遍代码。[docs/plugins.md](docs/plugins.md) 介绍了如何编写插件，从三个小文件开始。
-
-## 环境要求
-
-工作台本身只需要前两行。
-
-| | 用于 | 说明 |
-|---|---|---|
-| Node.js 22+ | 全部功能 | `spritesheet` 的导出脚本需要 22.18+ |
-| pnpm 8+ | 全部功能 | 较新的 pnpm 会切换到 `package.json` 中锁定的版本 |
-| Python 3.9+ | `concept-art`、`concept-match`、`game-audio`、`sprite-animation` | `concept-art` 和 `game-audio` 只用标准库 |
-| `numpy`、`pillow` | `sprite-animation`、`concept-match` | `python3 -m pip install numpy pillow`；`scipy` 可选 |
-| ffmpeg | `game-audio`、`sprite-animation` | `brew install ffmpeg` 或 `apt install ffmpeg` |
-| pngquant | PNG 压缩工具 | 可选 |
-| `RUNWARE_API_KEY` | 生成图像、视频和音频 | `concept-art` 也可以使用 OpenAI 和 Gemini 的密钥，但这两种未经过真实调用测试 |
-| 一个智能体 CLI，或 [Paseo](https://paseo.sh) | 聊天面板 | 可选 |
-
-密钥可以放在环境变量里，也可以保存在 **Settings → Plugins** 中。
-
-## 配置
-
-所有变量都是可选的。下面是常用的几个，完整列表见[设置与帮助](docs/guide/settings-and-help.md)。
-
-| 变量 | 默认值 | 用途 |
-|---|---|---|
-| `PORT` | `8790` | 工作台的端口，CLI 也会读取它 |
-| `ASSETCREW_DATA` | `.data` | 评审状态、沙箱、缓存 |
-| `ASSETCREW_PLUGIN_DIRS` | | 额外的插件文件夹，分隔方式与 `PATH` 相同 |
-| `ASSETCREW_WEEK_BUDGET` | 无限制 | 每周金额（美元），显示支出时用作对照；它不会阻止生成工具运行 |
-
-支出是游戏仓库中所有 `costs*.jsonl` 文件的合计。这些文件由自带的生成插件写入。
-
-## 安全
-
-服务器绑定在 `127.0.0.1`。只有当连接来自本机、`Host` 为 localhost 且没有代理请求头时，服务器才会把请求视为本地请求。其他网站无法调用它。
-
-如果要在其他设备上评审，请把密钥写入 `~/.config/assetcrew/key`，在前面运行一个 HTTP 代理，例如 `tailscale serve` 或 Cloudflare 隧道，然后打开一次 `/?key=<key>`。绝不要使用 `ssh -R` 这类原始 TCP 转发：它会让远程请求看起来像本地请求。
-
-[SECURITY.md](SECURITY.md) 说明了游戏文件、插件和智能体的安全事项，以及如何报告漏洞。
+在项目切换器中选择 **Import game**（导入游戏），然后选好文件夹。素材放在 `asset-studio/` 下的游戏不需要任何配置。采用其他目录结构的游戏由智能体编写映射，你的文件不会被移动。具体步骤和标准目录结构见[导入你自己的游戏](docs/guide/your-game.md)；[`examples/lanternwood`](examples/lanternwood) 是一个完整示例。
 
 ## 工作原理
 
@@ -318,14 +229,17 @@ node plugins/spritesheet/scripts/export-approved.mjs --project lanternwood --eng
                                   assetcrew approved ──────────────▶ your game's import script
 ```
 
-- `apps/server` 是基于 Node 和 Hono 的 API，包含 `native` 适配器、评审状态、文件服务、聊天桥接和插件加载器。
-- `apps/web` 是 React 界面，提供英语和越南语，在手机上也能使用。
-- `packages/` 包含 CLI、共享类型和插件 SDK。
-- `skills/assetcrew` 是供智能体安装的技能。
+工作台在你自己的电脑上运行，只响应 `127.0.0.1` 上的请求，评审状态存在它自己的文件夹里。游戏里的新文件来自你的智能体，而不是工作台。除非你使用聊天功能，或使用会调用在线 API 的生成工具，否则不会上传任何内容。
 
-实体类型、动画槽位和阶段都是 `project.yaml` 中的数据，因此同一个工作台可以适应不同类型的游戏。
+参考资料：[设置、密钥和环境变量](docs/guide/settings-and-help.md) · [技能的环境要求](docs/guide/generating.md#before-you-start) · [编写插件](docs/plugins.md) · [智能体要遵守的规则](docs/sync.md) · [HTTP API](docs/contract.md) · [安全](SECURITY.md)
 
-删除 `.data/lanternwood` 并重启，就能让演示恢复到初始状态。
+## 已知限制
+
+- **聊天中的智能体。** 已通过真实聊天测试：Claude Code、Codex、Antigravity、Grok 和 OpenCode。已列出但尚未测试：Gemini、Cursor、Copilot、Qwen、Kimi、Goose、Kiro、Factory Droid、Auggie、Cline、Mistral Vibe 和 Amp。
+- **生成工具。** 只用 Runware 做过真实调用测试。`concept-art` 也支持 OpenAI 和 Gemini 的密钥，但这两种未经过真实调用测试。
+- **Windows。** 自动化测试可以通过，但还没有人日常使用过。稳妥的选择是 WSL。
+- **地图**只有一个当前文件，没有版本可以对比。**3D 模型**目前还没有批准功能。
+- **检查只负责测量，不判断好坏。** 脸、手和动作要你自己看。
 
 ## 参与贡献
 

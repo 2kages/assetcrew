@@ -48,7 +48,9 @@ game_audio voice bramble-rally --takes 2 --voice Charon --style "deep, warm and 
 - Raw downloads (WAV + a `.json` with model, cost, prompt, seed) are kept in the printed folder: re-cut them for free with
   `--from-file <raw.wav>` (repeatable; their provenance goes into meta.json), e.g. a better loop or the best takes of
   several runs as one version.
-- Every paid call is logged in `<game>/asset-studio/costs.jsonl`, which the studio sums for its weekly spend (another file: `--cost-log <costs.jsonl>` or `ASSETCREW_COST_LOG`).
+- Every paid call is logged in `<game>/asset-studio/costs.jsonl`, which the studio sums for its weekly spend (another file: `--cost-log <costs.jsonl>` or `ASSETCREW_COST_LOG`). A price the provider does not give is `null`.
+- When one take errors, the finished ones are kept. A take that was paid but could not be downloaded is logged and its URL
+  printed: download it later and pass it with `--from-file` instead of paying for a new one.
 
 Models and prices (Runware, measured 2026-12-10): music `lyria` Lyria 3 Clip $0.04 per 30 s clip (most reliable),
 `ace` ACE-Step v1.5 XL SFT $0.009 per 60 s ($0.011 per 80 s; cheap, uneven: make 3–4 takes), `minimax` MiniMax Music

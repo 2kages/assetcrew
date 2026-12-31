@@ -8,11 +8,12 @@ import { CompareVersions, comparable, comparePair } from "../components/CompareV
 import { EntityCard } from "../components/EntityCard";
 import { PluginHost, type PluginTarget } from "../components/PluginHost";
 import { approveBody, ItemNote, noteIsOld, redoBody, RedoLine, ReviewButtons } from "../components/Review";
+import { canStand, sceneMaps, ScenePreview } from "../components/ScenePreview";
 import { Viewer } from "../components/Viewer";
 import { openImage } from "../components/ImageLightbox";
 import { useT } from "../i18n";
 import { act, useStudio } from "../store";
-import { pathFromUrl, pickName, seg, thumbUrl, type AnimSlot, type ConceptOption, type ConceptRound, type EntityDetail, type EntitySummary, type KindDef, type StudioEvent, type VersionInfo } from "../types";
+import { pathFromUrl, pickName, seg, thumbUrl, type AnimSlot, type ConceptOption, type ConceptRound, type EntityDetail, type EntitySummary, type KindDef, type MapItem, type StudioEvent, type VersionInfo } from "../types";
 import { entityKinds, kindById, useProject } from "../layout/project";
 import { entityOrder } from "./Entities";
 import { mediaOfPath, versionMedia } from "../tools/helpers";
@@ -43,6 +44,7 @@ function EntityView({ e, kind, set, reload }: { e: EntityDetail; kind?: KindDef;
   const name = pickName(e.names, lang, e.id);
   const base = `/api/p/${seg(pid)}/entities/${seg(e.id)}`;
   const [editor, setEditor] = useState<PluginTarget | null>(null);
+  const maps = sceneMaps(useApi<MapItem[]>(`/api/p/${seg(pid)}/maps`).data);
   const [addingSlot, setAddingSlot] = useState(false);
   const nav = useNavigate();
   const [sp] = useSearchParams();
@@ -105,7 +107,7 @@ function EntityView({ e, kind, set, reload }: { e: EntityDetail; kind?: KindDef;
     } finally { setFinding(false); }
   };
   const slotRow = (s: AnimSlot, i: number) => (
-    <SlotRow key={s.id} s={s} e={e} name={name} pid={pid} kind={kind} jump={jump} defaultOpen={i === 0 || kind?.representation === "frames" || kind?.representation === "rig2d"} mut={mut} approve={approve}
+    <SlotRow key={s.id} s={s} e={e} name={name} pid={pid} maps={maps} kind={kind} jump={jump} defaultOpen={i === 0 || kind?.representation === "frames" || kind?.representation === "rig2d"} mut={mut} approve={approve}
       onEdit={(url, path) => openEdit("slot:" + s.id, url, path, "image")} />
   );
   const hasConcept = stages.includes("concept");
@@ -153,7 +155,7 @@ function EntityView({ e, kind, set, reload }: { e: EntityDetail; kind?: KindDef;
         </dl>
       </details>
 
-      {hasConcept && <ConceptBlock e={e} name={name} pid={pid} mut={mut} approve={approve} onEdit={(url, path) => openEdit("concept", url, path, "image")} />}
+      {hasConcept && <ConceptBlock e={e} name={name} pid={pid} maps={maps} mut={mut} approve={approve} onEdit={(url, path) => openEdit("concept", url, path, "image")} />}
       {e.model && (
         <section className="card block"><div className="block-head"><h2>{t("stage.model")} <StateBadge state={e.model.state} /></h2></div>
           <Viewer media={e.model.media} rig={kind?.representation === "rig2d"} /></section>
@@ -210,7 +212,7 @@ export function conceptOf(c: EntityDetail["concept"]): string | undefined {
 /** Every option as a version, oldest first, so two of them can be compared. */
 const conceptVersions = (rounds: ConceptRound[]): VersionInfo[] => rounds.flatMap((r) => r.options.map((o) => ({ id: optionRef(r, o), path: o.path, media: { type: "image" as const, urls: [o.url] } })));
 
-function ConceptBlock({ e, name, pid, mut, approve, onEdit }: { e: EntityDetail; name: string; pid: string; mut: Mut; approve: Approve; onEdit: (url: string, path: string) => void }) {
+function ConceptBlock({ e, name, pid, maps, mut, approve, onEdit }: { e: EntityDetail; name: string; pid: string; maps: MapItem[]; mut: Mut; approve: Approve; onEdit: (url: string, path: string) => void }) {
   const { t } = useT();
   const c = e.concept;
   const fresh = c.answeredBy ?? c.newer;
@@ -222,6 +224,7 @@ function ConceptBlock({ e, name, pid, mut, approve, onEdit }: { e: EntityDetail;
   const backRef = front ? optionRef(front.round, front.option) : fresh ?? rounds[0]?.id;
   const openRedo = c.state === "redo" ? c.redoOn : undefined;
   const [comparing, setComparing] = useState<[string, string] | null>(null);
+  const [onMap, setOnMap] = useState(false);
   /** First option (or the option itself) of a round or option reference. */
   const optionOf = (ref: string | undefined) => { const hit = ref ? conceptRef(c.rounds, ref) : undefined; const o = hit?.option ?? hit?.round.options[0]; return hit && o ? optionRef(hit.round, o) : undefined; };
   const asked = optionOf(c.newer ? c.stillApproved : c.redoOn), answer = front && fresh ? optionRef(front.round, front.option) : optionOf(fresh);
@@ -267,6 +270,7 @@ function ConceptBlock({ e, name, pid, mut, approve, onEdit }: { e: EntityDetail;
           keep={kept?.option && { id: refName(kept.ref), onKeep: () => approve("concept", kept.ref, kept.option) }}
           onApprove={() => front && approve("concept", optionRef(front.round, front.option), front.option)} onUnapprove={() => mut("/status", { target: "concept", state: "pending" })} onRedo={() => sendBack(backRef)} />
       </div>
+      {front && maps.length > 0 && <div className="row"><button className="btn" onClick={() => setOnMap(true)}>🗺 {t("scene.open")}</button></div>}
       <RedoLine x={c} name={refName} onCompare={asked && answer && asked !== answer ? () => setComparing([asked, answer]) : undefined} />
       {rounds.length === 0 && <div className="empty">{t("concept.noRounds")}</div>}
       {rounds.slice(0, 1).map((r, ri) => renderRound(r, ri))}
@@ -279,6 +283,7 @@ function ConceptBlock({ e, name, pid, mut, approve, onEdit }: { e: EntityDetail;
       {rounds.length > 0 && <ItemNote state={c.state} value={c.note ?? ""} answered={noteIsOld(c)} onSave={(note) => mut("/status", { target: "concept", note })} />}
       {comparing && <CompareVersions versions={conceptVersions(c.rounds)} pair={comparing} name={refName} pick={c.pick && optionOf(`${c.pick.roundId ?? `r${c.pick.round}`}/${c.pick.key}`)} approved={c.state === "approved" || !!c.stillApproved} sent={openRedo}
         title={`${name} · ${t("concept.title")}`} onApprove={(ref) => { const hit = conceptRef(c.rounds, ref); if (hit?.option) approve("concept", optionRef(hit.round, hit.option), hit.option); }} onRedo={sendBack} onClose={() => setComparing(null)} />}
+      {onMap && front && <ScenePreview pid={pid} id={e.id} name={name} version={conceptVersions([{ ...front.round, options: [front.option] }])[0]} maps={maps} title={`${name} · ${t("concept.title")} ${front.round.round}${front.option.key} · ${t("scene.open")}`} onClose={() => setOnMap(false)} />}
     </section>
   );
 }
@@ -289,7 +294,7 @@ export function slotShown(s: AnimSlot, opened?: string): VersionInfo | undefined
   return by(opened) ?? by(s.answeredBy) ?? by(s.newer) ?? by(s.redoOn) ?? by(s.pick) ?? s.versions.at(-1);
 }
 
-function SlotRow({ s, e, name, pid, kind, defaultOpen, jump, mut, approve, onEdit }: { jump?: string; s: AnimSlot; e: EntityDetail; name: string; pid: string; kind?: KindDef; defaultOpen: boolean; mut: Mut; approve: Approve; onEdit: (url: string, path: string) => void }) {
+function SlotRow({ s, e, name, pid, maps, kind, defaultOpen, jump, mut, approve, onEdit }: { jump?: string; s: AnimSlot; e: EntityDetail; name: string; pid: string; maps: MapItem[]; kind?: KindDef; defaultOpen: boolean; mut: Mut; approve: Approve; onEdit: (url: string, path: string) => void }) {
   const { t, lang } = useT();
   const [open, setOpen] = useState(defaultOpen);
   useEffect(() => { if (jump === s.id) setOpen(true); }, [jump, s.id]);
@@ -299,6 +304,7 @@ function SlotRow({ s, e, name, pid, kind, defaultOpen, jump, mut, approve, onEdi
   const label = `${name} · ${pickName(s.names, lang, s.id)}`;
   const target = "slot:" + s.id;
   const [comparing, setComparing] = useState<[string, string] | null>(null);
+  const [onMap, setOnMap] = useState(false);
   const [removing, setRemoving] = useState(false);
   const canCompare = comparable(s.versions).map((v) => v.id);
   const sendBack = (id?: string) => void mut("/status", { target, ...redoBody(id) });
@@ -335,7 +341,7 @@ function SlotRow({ s, e, name, pid, kind, defaultOpen, jump, mut, approve, onEdi
       {open && (
         <div className="slot-body">
           {view ? (
-            <div className="slot-view"><Viewer media={view.media} rig={rig} compact seek={seek} onFrame={(i, url) => { frame.current = { i, url }; }} /></div>
+            <div className="slot-view"><Viewer media={view.media} loop={!!s.loop} rig={rig} compact seek={seek} onFrame={(i, url) => { frame.current = { i, url }; }} /></div>
           ) : <div className="empty">{t("anim.noVersions")}<br />
             <button className="btn btn-primary" onClick={() => addMention(mention(pid, "slot", e.id, label, { slot: s.id }), { text: t("anim.genPrompt", { name: pickName(s.names, lang, s.id), entity: name }) })}>✨ {t("anim.gen")}</button></div>}
           <div className="slot-side">
@@ -348,6 +354,7 @@ function SlotRow({ s, e, name, pid, kind, defaultOpen, jump, mut, approve, onEdi
                 ))}
                 {canCompare.length > 1 && view && <button className="btn" onClick={() => setComparing(comparePair(canCompare, s.pick, view.id))}>⇄ {t("anim.compare")}</button>}
                 {compareConcept && <button className="btn" onClick={compareConcept}>⇄ {t("compare.withConcept")}</button>}
+                {maps.length > 0 && canStand(view) && <button className="btn" onClick={() => setOnMap(true)}>🗺 {t("scene.open")}</button>}
               </div>
             )}
             <RedoLine x={s} onCompare={from && to && canCompare.includes(from) && canCompare.includes(to) ? () => setComparing([from, to]) : undefined} />
@@ -385,7 +392,8 @@ function SlotRow({ s, e, name, pid, kind, defaultOpen, jump, mut, approve, onEdi
         <div className="row end"><button className="btn" autoFocus onClick={() => setRemoving(false)}>{t("app.cancel")}</button>
           <button className="btn danger" onClick={() => { setRemoving(false); void mut(`/slots/${seg(s.id)}`, undefined, "del"); }}>{t("anim.removeSlot")}</button></div>
       </Modal>}
-      {comparing && <CompareVersions versions={comparing.some(isConcept) ? [...conceptRefs, ...s.versions] : s.versions} pair={comparing} name={versionName} reference={isConcept} onAsk={comparing.some(isConcept) ? askAgent : undefined} loop={s.loop} pick={s.pick} approved={s.state === "approved" || !!s.stillApproved} sent={openRedo} title={label} onApprove={approveVersion} onRedo={sendBack} onClose={() => setComparing(null)} />}
+      {comparing && <CompareVersions versions={comparing.some(isConcept) ? [...conceptRefs, ...s.versions] : s.versions} pair={comparing} name={versionName} reference={isConcept} onAsk={comparing.some(isConcept) ? askAgent : undefined} loop={!!s.loop} pick={s.pick} approved={s.state === "approved" || !!s.stillApproved} sent={openRedo} title={label} onApprove={approveVersion} onRedo={sendBack} onClose={() => setComparing(null)} />}
+      {onMap && canStand(view) && <ScenePreview pid={pid} id={e.id} name={name} version={view} loop={s.loop} maps={maps} title={`${label} ${view.id} · ${t("scene.open")}`} onClose={() => setOnMap(false)} />}
     </div>
   );
 }

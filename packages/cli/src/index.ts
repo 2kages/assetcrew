@@ -17,12 +17,13 @@ Usage: assetcrew <group> <command> [options]
 
   redo [--project <id>] [--answered] [--json]
       Everything the person sent back that still needs work: concepts, animation slots, audio, maps, UI items, design sections,
-      each with the version that was sent back and the note. Read this first. An item leaves the list once a newer version exists.
+      each with the version that was sent back and the note. Read this first. An item leaves the list once a newer version exists
+      (a map: once its file is replaced).
       --answered: also list those, with the version that waits for the person.
   project which [--root <dir>] [--json]
       The studio project whose game root contains <dir> (default: the current folder), with its adapter and layout.
       --json: also its kinds; "declared" is false for a kind that is only found in the files.
-  approved [--project <id>] [--type concept|anim|audio|ui] [--json]
+  approved [--project <id>] [--type concept|anim|audio|ui|map] [--json]
       Approved picks, the only files a game should import (docs/sync.md): item, version, path in the project.
       --json: the full manifest with absolute file paths, for scripts. Read-only.
   entity ls [--project <id>] [--kind <kind>] [--state missing|pending|approved|redo] [--archived] [--json]
@@ -32,6 +33,7 @@ Usage: assetcrew <group> <command> [options]
   lint [--project <id>] [--domain ui|entity|audio] [--json]
       Organisation check (docs/organize.md): unclassified items, look-alike duplicates (same name but a model / try / state
       token), ids that break the id rules, sounds without a description (docs/sync.md), and how many auto-classifier suggestions wait in the Inbox. Exit 3 when anything is reported.
+      Also warns about metadata values that cannot be meant, e.g. an anchor in pixels (native projects; no effect on the exit code).
   import scan <folder> [--mapping <layout.yaml>] [--json]
       Check a game folder against the standard storage layout (docs/import.md), or against a mapping file. Read-only.
 
@@ -205,6 +207,7 @@ async function main() {
     const { orgLint } = await import("../../../apps/server/src/orgRoutes.ts"); const { lintOk } = await import("../../../apps/server/src/organize.ts");
     const l = orgLint(pick());
     if (typeof flags.domain === "string") for (const d of Object.keys(l.domains)) if (d !== flags.domain) delete (l.domains as any)[d];
+    if (typeof flags.domain === "string" && l.metadata) l.metadata = l.metadata.filter((w) => w.domain === flags.domain);
     const ok = Object.values(l.domains).every((d) => lintOk(d!));
     if (flags.json) { console.log(JSON.stringify({ ...l, ok }, null, 1)); return ok ? 0 : 3; }
     for (const [d, x] of Object.entries(l.domains)) {
@@ -218,6 +221,10 @@ async function main() {
       if (x!.badIds.length) console.log(`  id rules: ${x!.badIds.slice(0, 8).join(", ")}${x!.badIds.length > 8 ? ` … +${x!.badIds.length - 8}` : ""} (lower-case kebab, one separator style)`);
       if (x!.undescribed?.length) console.log(`  no description: ${x!.undescribed.slice(0, 12).join(", ")}${x!.undescribed.length > 12 ? ` … +${x!.undescribed.length - 12}` : ""} (say when each one plays and what it should sound like: docs/sync.md)`);
     }
+    const warn = l.metadata ?? [];
+    if (warn.length) console.log(`metadata: ${warn.length} warning${warn.length > 1 ? "s" : ""} (docs/sync.md; does not change the exit code)`);
+    for (const w of warn.slice(0, 20)) console.log(`  ${w.path}: ${w.field ? `${w.field} ` : ""}${w.problem}`);
+    if (warn.length > 20) console.log(`  … +${warn.length - 20} more`);
     console.log(ok ? "OK: everything is classified, no look-alikes, every sound has a description." : "Fix: accept the suggestions in the studio Inbox, or write category / feature (sounds: also description) into the catalog (docs/organize.md).");
     return ok ? 0 : 3;
   }

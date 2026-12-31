@@ -306,7 +306,7 @@ Folders with files it did not recognise are listed at the end.
 
 Common mistakes:
 
-- A comma too many in a JSON file. The studio skips a file it cannot read, without a message. If `entity.json` is broken, the entity gets the kind `asset` and the `kinds` line shows ✗. The scan does not check the other JSON files.
+- A comma too many in a JSON file. The studio skips a file it cannot read, without a message. If `entity.json` is broken, the entity gets the kind `asset` and the `kinds` line shows ✗. The scan does not check the other JSON files; after the import, `assetcrew lint` names the ones that cannot be read and values that cannot be right, such as an anchor in pixels.
 - Another name for a round folder. Write `r1`, `r2`, `r3`. A folder named `round2` is counted as round 1.
 - Files directly in `asset-studio/` or in a folder that is not in the layout. They count as not recognised.
 

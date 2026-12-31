@@ -1,57 +1,124 @@
-# AssetCrew
-
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español**
 
-Señala un asset. Dile a tu agente qué cambiar. Lleva al juego solo lo que hayas aprobado.
+<p align="center">
+  <img src="docs/media/banner.webp" width="100%" alt="AssetCrew, la mesa de revisión para el arte, las animaciones y el sonido de juegos que crean los agentes de IA. Un zorro arquero aparece enmarcado y aprobado, un caballero de musgo se menciona con @ y un lobo de sombra se devuelve con la nota: los pies se deslizan">
+</p>
 
-<a href="docs/media/assetcrew.mp4"><img src="docs/media/assetcrew.gif" width="100%" alt="Se menciona un ciclo de caminata en el chat con una queja; el agente lo corrige y la nueva versión se compara y se aprueba. Después se mencionan dos personajes a la vez y el agente dibuja a uno montado en el otro"></a>
+<p align="center">
+  <b>Señala un asset. Dile a tu agente qué cambiar. Lleva al juego solo lo que hayas aprobado.</b><br>
+  Una aplicación web local para ti y Claude Code, Codex, Antigravity u otra CLI de agente. Gratuita y de código abierto.<br>
+  La demo no necesita cuenta ni clave de API.
+</p>
 
-[Prueba la demo en línea](https://assetcrew.2kages.com/) (tus cambios se quedan en tu navegador), ve al [inicio rápido](#inicio-rápido) o lee las [guías](docs/README.md).
+<p align="center">
+  <a href="https://assetcrew.2kages.com/"><b>Prueba la demo en línea</b></a> ·
+  <a href="#inicio-rápido">Inicio rápido</a> ·
+  <a href="#qué-hace">Qué hace</a> ·
+  <a href="#cuatro-juegos-en-el-mismo-estudio">Juegos</a> ·
+  <a href="#pídeselo-a-tu-agente">Qué decir</a> ·
+  <a href="#guías">Guías</a> ·
+  <a href="#limitaciones-conocidas">Limitaciones conocidas</a>
+</p>
 
-> [!TIP]
-> **Lo más rápido: deja que tu agente lo instale.** Pega esto en Claude Code, Codex, Antigravity o cualquier agente que pueda ejecutar comandos. Tú solo miras y apruebas.
+<img src="docs/media/assetcrew.webp" width="100%" alt="Dos versiones de la caminata de un lobo se reproducen lado a lado. Después se ve cómo se llegó ahí: la caminata se menciona en el chat con una queja, el agente la corrige, la nueva versión aparece junto a la anterior y se aprueba">
+
+<p align="center">
+  Una sesión real: un solo mensaje, <i>"Los pies se deslizan. Apoya bien cada pata."</i><br>
+  La nueva versión estaba lista unos siete minutos y medio después. El agente reparó los frames que ya tenía, así que no se generó ni se pagó nada.
+</p>
+
+<p align="center">
+  Hecho para nuestros propios juegos: juega a <a href="https://overcleave.vizshots.dev/?utm_source=assetcrew&amp;utm_medium=readme"><b>Overcleave</b></a> en tu navegador,
+  descarga <b>Titan Blood</b> en la <a href="https://apps.apple.com/app/titan-blood-td/id6829691445">App Store</a> o en <a href="https://play.google.com/store/apps/details?id=com.titanbloodtd.game">Google Play</a>,<br>
+  o <a href="https://2kages.com/?utm_source=assetcrew&amp;utm_medium=readme#list"><b>apúntate a la lista de deseados</b></a> de One Sword Sect y Land of Twenty Shrines.
+</p>
+
+## Inicio rápido
+
+**Deja que lo haga tu agente.** Pega esto en Claude Code, Codex, Antigravity o cualquier agente que pueda ejecutar comandos. Tú solo miras y apruebas.
 
 ```text
 Set up AssetCrew for me: https://github.com/2kages/assetcrew
-Clone it, read docs/guide/getting-started.md and follow the prompt at its top: install it, link the
-`assetcrew` command and the skills, start the studio in the background, and check that it answers.
-Then ask me for the folder of my game and bring it in as docs/guide/your-game.md says. Do not move or
-rename anything in my game, do not approve anything, and ask before you spend money.
+Clone it, read docs/guide/getting-started.md and follow the prompt at its top:
+install it, link the `assetcrew` command and the skills, start the studio in the
+background, and check that it answers.
+Then ask me for the folder of my game and bring it in as docs/guide/your-game.md
+says. Do not move or rename anything in my game, do not approve anything, and ask
+before you spend money.
 At the end give me the address and tell me what to look at first.
 ```
 
-Los agentes crean arte para juegos más rápido de lo que nadie puede revisarlo. Juzgarlo sigue siendo trabajo de una persona: ¿se deslizan los pies?, ¿encaja este jefe en este juego?, ¿cuál de las diez versiones es la buena? En un chat largo, esas respuestas se pierden al avanzar la conversación, y una semana después nadie sabe qué archivo se aprobó.
+**O a mano.** Necesitas Node.js 22 o posterior y pnpm.
 
-AssetCrew es una aplicación web local donde tú y tus agentes trabajan sobre los mismos assets. Todas las versiones están en una sola página, el chat con Claude Code, Codex, Antigravity u otra CLI de agente está al lado, y tus notas, elecciones y aprobaciones se quedan en el asset.
+```sh
+git clone https://github.com/2kages/assetcrew.git
+cd assetcrew
+pnpm install
+pnpm start
+```
+
+Abre <http://127.0.0.1:8790>. El juego de la demo, Lanternwood, se abre con una revisión en curso: héroes aprobados, un ciclo de caminata cuya nueva versión te espera, un ataque devuelto con una nota y sonidos aún pendientes.
 
 ## Qué hace
 
-**Menciona un asset, o varios, en el chat.** Pulsa `@` en cualquier concepto, animación, sonido, mapa o elemento de UI. El agente recibe las rutas de los archivos, el estado de revisión, tu nota y una imagen cuando la hay. Si es una opción de concepto o una animación, recibe también la versión exacta que estabas viendo. Menciona dos y pide algo que necesite ambos: "dibuja a Fennick montado en Thornhound". Sin rutas que pegar y sin "el segundo de ayer".
+Los agentes crean arte para juegos más rápido de lo que nadie puede revisarlo. Juzgarlo sigue siendo trabajo de una persona: ¿se deslizan los pies?, ¿encaja este jefe en este juego?, ¿cuál de las diez versiones es la buena? En un chat largo, esas respuestas se pierden al avanzar la conversación. AssetCrew mantiene todas las versiones en una sola página, con el chat al lado y tus notas y aprobaciones en el propio asset.
+
+### Menciona un asset, o varios, en el chat
+
+Pulsa `@` en cualquier concepto, animación, sonido, mapa o elemento de UI. El agente recibe las rutas de los archivos, el estado de revisión, tu nota y una imagen cuando la hay. Menciona dos y pide algo que necesite ambos.
 
 <img src="docs/screenshots/chat.webp" width="100%" alt="Dos opciones dibujadas por el agente de un zorro arquero montado en un lobo de sombra, una de ellas aprobada, y un mensaje posterior que menciona dos assets">
 
-**Revisa lo que solo una persona puede juzgar.** Reproduce dos versiones de una animación lado a lado, sincronizadas. Superpón una animación a su concepto, o haz que ambos se alternen, para ver qué perdió el diseño. Mira las opciones de concepto una junto a otra, y una redibujada junto a la que devolviste. Escucha las tomas de un sonido una tras otra. Lo que midieron las herramientas, como los frames donde algo queda cortado, aparece junto al botón Approve (aprobar) y nunca decide por ti. Después, aprueba o devuelve el asset con una nota. La nota se queda en el asset hasta que apruebes una versión. `assetcrew redo` se la entrega a cualquier agente, y la nueva versión aparece junto a la que rechazaste.
+<p align="center"><i>"Dibuja a Fennick montado en Thornhound. 2 opciones."</i> Un mensaje, dos imágenes, 2 minutos y 10 segundos, 0.14 USD. <a href="docs/guide/chat.md">Cómo funciona el chat</a></p>
+
+### Ve qué falla en un movimiento
+
+Reprodúcelo a un cuarto de velocidad, avanza frame a frame y activa la imagen fantasma del frame anterior y del siguiente. La línea muestra dónde deberían apoyarse los pies. Lo que midieron las herramientas aparece junto a Approve (aprobar) y nunca decide por ti.
+
+<img src="docs/media/clip-player.webp" width="100%" alt="Un ciclo de caminata a un cuarto de velocidad, con el frame anterior en rojo y el siguiente en cian, y luego una línea bajo los pies">
+
+### Superponlo a su concepto
+
+Dos versiones se reproducen sincronizadas: lado a lado, una sobre otra o alternándose. Haz lo mismo con el concepto para ver qué perdió el diseño por el camino.
 
 <img src="docs/media/clip-overlay.webp" width="100%" alt="Una animación idle junto a su concepto, luego superpuesta a él y luego los dos alternándose">
 
-**Empieza con skills y herramientas hechas para assets de juegos.** Vienen con el repo. [Instala las skills](#úsalo-desde-la-terminal-de-tu-agente) una vez y tu agente podrá usarlas en el chat y en tu terminal:
+<p align="center"><a href="docs/guide/reviewing.md">Todo lo que puedes comprobar, y cómo</a></p>
 
-- [`concept-art`](plugins/concept-art/): personajes, enemigos, props, mapas y elementos de UI con el estilo de tu juego, con opciones A, B y C y hojas de vistas (turnaround)
-- [`sprite-animation`](plugins/sprite-animation/): de una imagen de un personaje a frames transparentes de idle, caminata o ataque, con comprobaciones del deslizamiento de los pies, la unión del bucle y el halo del croma
-- [`game-audio`](plugins/game-audio/): tomas de efectos de sonido, bucles de música y líneas de voz
-- [`concept-match`](plugins/concept-match/): un agente enumera qué detalles del diseño conservó, cambió o perdió una animación
-- [`spritesheet`](plugins/spritesheet/): atlas y datos para Phaser, PixiJS, Godot y Unity
-- [`image-tools`](plugins/image-tools/): WebP, compresión PNG, cambio de tamaño y recorte de bordes
+### Colócalo en tu mapa
 
-`concept-art`, `sprite-animation` y `game-audio` generan mediante API de pago con tu propia clave. Una imagen de concepto cuesta desde menos de un centavo de dólar hasta unos 0.07 USD; un clip de animación corto, entre unos 0.08 y 0.40 USD. Las demás son gratuitas y se ejecutan en local; `concept-match` usa tu agente.
+Un personaje que se ve bien sobre un fondo de cuadros puede perderse en la escena. Ponlo en uno de tus mapas, arrástralo a su sitio, ajusta su tamaño y coloca otro a su lado.
 
-**Lleva al juego solo archivos aprobados.** `assetcrew approved` los lista para tu script de importación, y `export-approved` empaqueta en sprite sheets solo las animaciones aprobadas. Los agentes tienen la instrucción de no aprobar nunca; ese clic es tuyo.
+<img src="docs/media/clip-on-a-map.webp" width="100%" alt="El zorro arquero se arrastra por un sendero del bosque en un mapa pintado y luego se coloca cerca un lobo de sombra">
 
-El estudio se ejecuta en tu equipo y no necesita ninguna cuenta. Los archivos nuevos del repo de tu juego los crea tu agente, no el estudio, que guarda el estado de revisión en su propia carpeta. No se sube nada, salvo que uses el chat o un generador que llame a una API en línea. Sin una CLI de agente, el chat queda vacío y el resto funciona.
+### Devuélvelo, o llévalo al juego
+
+La nota se queda en el asset hasta que apruebes una versión. `assetcrew redo` se la entrega a cualquier agente, y la nueva versión aparece junto a la que rechazaste. `assetcrew approved` lista los archivos aprobados para tu script de importación. Los agentes tienen la instrucción de no aprobar nunca; ese clic es tuyo.
+
+### Empieza con skills hechas para assets de juegos
+
+Vienen con el repo y funcionan en el chat y en la terminal de tu agente.
+
+| Skill | Qué obtienes | Costo |
+|---|---|---|
+| [`concept-art`](plugins/concept-art/) | personajes, enemigos, props, mapas y elementos de UI con el estilo de tu juego, en opciones A, B y C | desde menos de un centavo de dólar hasta unos 0.07 USD por imagen, o [nada](docs/guide/generating.md#no-api-key) con imágenes de otra herramienta |
+| [`sprite-animation`](plugins/sprite-animation/) | de una imagen de un personaje a frames transparentes de idle, caminata o ataque, con comprobaciones del deslizamiento de los pies, la unión del bucle y el halo del croma | entre unos 0.08 y 0.40 USD por clip, o nada con tu propio clip |
+| [`game-audio`](plugins/game-audio/) | tomas de efectos de sonido, bucles de música y líneas de voz | API de pago, o nada con tus propias grabaciones |
+| [`concept-match`](plugins/concept-match/) | qué detalles del diseño conservó, cambió o perdió una animación | usa tu agente |
+| [`spritesheet`](plugins/spritesheet/) | atlas y datos para Phaser, PixiJS, Godot y Unity | gratis, en local |
+| [`image-tools`](plugins/image-tools/) | WebP, compresión PNG, cambio de tamaño y recorte de bordes | gratis, en local |
+
+Las llamadas de pago usan tu propia clave, y `--dry-run` muestra antes la solicitud y una estimación. ¿Ya usas otro generador? Con un solo prompt puedes [traer sus resultados](docs/guide/generating.md#bring-output-from-another-generator) para revisarlos.
+
+### Mira el ciclo completo, con sonido
+
+https://github.com/user-attachments/assets/cfc41045-c9d8-4f86-8007-0122cbfffde2
+
+<p align="center">49 segundos de sesiones reales de Claude Code, con la escritura acelerada y las esperas cortadas. La música es el tema del juego de la demo. <a href="docs/media/assetcrew.mp4">El archivo</a></p>
 
 ## Cuatro juegos en el mismo estudio
 
-Un tower defense, un deckbuilder en pixel art, un roguelite de tragamonedas y un RPG de acción en 3D, todos en desarrollo y todos revisados aquí.
+Un tower defense, un deckbuilder en pixel art, un roguelite de tragamonedas y un RPG de acción en 3D, todos revisados aquí.
 
 <a href="docs/media/games.mp4"><img src="docs/media/games.webp" width="100%" alt="Titan Blood, Overcleave, Land of Twenty Shrines y One Sword Sect abiertos uno tras otro, cada uno con dos versiones comparadas o un clip 3D en reproducción"></a>
 
@@ -66,11 +133,11 @@ Un tower defense, un deckbuilder en pixel art, un roguelite de tragamonedas y un
 </tr>
 </table>
 
-Hay más imágenes y clips en la [galería](docs/showcase.md). Los juegos son de 2kages: juégalos o apúntate a una lista de deseados en [2kages.com](https://2kages.com/?utm_source=assetcrew&utm_medium=readme).
+Hay más imágenes y clips en la [galería](docs/showcase.md). Los juegos son de [2kages](https://2kages.com/?utm_source=assetcrew&utm_medium=readme).
 
 ## Tres resultados de la demo
 
-El juego de la demo, Lanternwood, se hizo con herramientas de IA. Cada prompt de abajo es la parte que describe el sujeto, copiada del `round.json` que está junto a la imagen. Delante va el prompt de estilo común del juego, y cada opción añade una línea propia.
+Hechos con `concept-art` y el modelo `gemini-nano-banana-2.1`. El texto es la parte de cada prompt que describe el sujeto, copiada del `round.json` que está junto a la imagen; delante va el prompt de estilo común del juego.
 
 <table>
 <tr>
@@ -92,34 +159,7 @@ El juego de la demo, Lanternwood, se hizo con herramientas de IA. Cada prompt de
 <td valign="top"><sub>The Hollow Stag: a towering boss creature, a stag made of living shadow with enormous branching antlers hung with dead, unlit lanterns and cobwebs; a hollow ribcage with a faint violet ember inside; long thin legs; ancient and majestic, the lord of the Gloam.</sub></td>
 <td valign="top"><sub>Firefly Hive: a defense tower made from a hollow tree stump with round windows, a swarm of glowing fireflies circling it, mushroom shelves on the side, a little wooden lookout platform on top.</sub></td>
 </tr>
-<tr>
-<td valign="top"><sub>Option B: hood down showing large ears, a lantern hanging from the bow tip, a short cape, one arrow nocked.</sub></td>
-<td valign="top"><sub>Option A: head lowered, antlers spreading wide like a dead tree canopy.</sub></td>
-<td valign="top"><sub>Option A: short and wide stump, many small round windows glowing amber.</sub></td>
-</tr>
-<tr>
-<td><sub>Modelo: <code>gemini-nano-banana-2.1</code></sub></td>
-<td><sub>Modelo: <code>gemini-nano-banana-2.1</code></sub></td>
-<td><sub>Modelo: <code>gemini-nano-banana-2.1</code></sub></td>
-</tr>
 </table>
-
-## Inicio rápido
-
-Con un agente: pega el [prompt del principio](#assetcrew). A mano:
-
-Necesitas Node.js 22 o posterior y pnpm. Funciona en macOS y Linux. En Windows las pruebas automáticas pasan, pero nadie lo ha usado a diario todavía; WSL es la opción segura.
-
-```sh
-git clone https://github.com/2kages/assetcrew.git
-cd assetcrew
-pnpm install
-pnpm start
-```
-
-Abre <http://127.0.0.1:8790>. Lanternwood se abre con una revisión en curso: héroes aprobados, un ciclo de caminata cuya nueva versión te espera, un ataque devuelto con una nota y sonidos aún pendientes. La demo no necesita clave ni cuenta.
-
-![Revisión de las opciones de concepto de un enemigo en la demo Lanternwood](docs/screenshots/review.webp)
 
 ## Pídeselo a tu agente
 
@@ -151,159 +191,31 @@ Las guías enlazadas están en inglés.
 | [Incorporar tu propio juego](docs/guide/your-game.md) | un juego nuevo, o uno con sus propias carpetas |
 | [Configuración y ayuda](docs/guide/settings-and-help.md) | configuración, acceso desde el teléfono, copias de seguridad, solución de problemas |
 
-## Chatea con tu agente en el estudio
-
-Un panel de chat ejecuta las CLI de agente instaladas en tu equipo, con tus propias cuentas. Escribe `@` para entregarle un asset al agente con sus rutas y su estado de revisión. Tu nota de revisión del asset va incluida.
-
-El estudio encuentra por sí solo las CLI instaladas. En **Settings → Chat agents** puedes activarlas y desactivarlas, comprobarlas, cambiar el comando y añadir cualquier otra CLI compatible con el [Agent Client Protocol](https://agentclientprotocol.com).
-
-| | Agentes |
-|---|---|
-| Probados con un chat real | Claude Code, Codex, Antigravity, Grok, OpenCode |
-| En la lista, aún sin probar | Gemini, Cursor, Copilot, Qwen, Kimi, Goose, Kiro, Factory Droid, Auggie, Cline, Mistral Vibe, Amp |
-
-Claude Code y Codex necesitan un pequeño adaptador, que la página de configuración instala por ti. [Paseo](https://paseo.sh) también funciona, para Claude (con varias cuentas), Codex y Antigravity. Inicia sesión en la CLI una vez desde una terminal antes de usarla aquí, y actualízala si la comprobación indica que no es compatible con el protocolo.
-
-Si no eliges otro modo, las sesiones de Claude Code, Antigravity y OpenCode empiezan en uno que pregunta antes de actuar. Codex empieza en **Work in its folder** (trabajar en su carpeta): trabaja dentro de esa carpeta sin preguntar, y todo lo que esté fuera, incluido tu juego, se bloquea o se consulta antes. Las demás CLI empiezan en su propio modo predeterminado. Nunca se ofrecen modos de acceso total. Aun así, la configuración propia de una CLI puede permitirle actuar sin preguntar.
-
-En [Chatear con un agente](docs/guide/chat.md) están la configuración, mensajes de ejemplo y lo que recibe el agente.
-
 ## Úsalo desde la terminal de tu agente
 
-Instala la skill que le enseña a tu agente dónde va cada archivo. Usa una de estas opciones en el repo de tu juego.
-
-Cualquier agente que lea skills:
+Ejecuta una de estas opciones en el repo de tu juego. Instala la skill que le enseña a tu agente dónde va cada archivo.
 
 ```sh
-npx skills add 2kages/assetcrew
+npx skills add 2kages/assetcrew                 # cualquier agente que lea skills
 ```
 
-Muestra seis skills: `assetcrew` es la que necesitas, y las demás generan, comparan o exportan assets. Añade `--skill assetcrew` para instalar solo esa.
-
-Claude Code, desde su marketplace de plugins:
-
 ```
-/plugin marketplace add 2kages/assetcrew
+/plugin marketplace add 2kages/assetcrew        # Claude Code
 /plugin install assetcrew@assetcrew
 ```
 
-El comando `assetcrew` viene de tu clon. Ejecuta esto en la carpeta de AssetCrew:
+El comando `assetcrew` viene de tu clon: ejecuta allí `pnpm run link-cli` una vez. Después, dentro del repo de tu juego:
 
 ```sh
-pnpm run link-cli        # puts `assetcrew` in ~/.local/bin
-pnpm run install-skill   # optional: links the skills from the clone, so `git pull` updates them
+assetcrew redo              # lo que devolviste, con la nota y el archivo al que se refiere
+assetcrew approved          # lo que el juego puede importar; --json da rutas absolutas
 ```
 
-`link-cli` te avisa si `~/.local/bin` no está en tu PATH. `install-skill` crea enlaces en `~/.claude/skills` y `~/.agents/skills`, y necesita que exista `~/.claude` o `~/.agents`.
-
-Después, dentro del repo de tu juego:
-
-```sh
-assetcrew redo              # what you sent back, with the note and the file it is about
-assetcrew project which     # project id, layout, server URL
-assetcrew approved          # what the game may import; --json gives absolute paths
-```
-
-Los agentes empiezan por `assetcrew redo`. Guardan cada corrección como una nueva ronda, versión o candidato, nunca encima del archivo anterior. El elemento sale entonces de la lista y te espera en el estudio. Los agentes no aprueban.
-
-Los mapas y los modelos 3D todavía no se pueden aprobar, así que `assetcrew approved` no los lista.
-
-[Trabajar desde la terminal de un agente](docs/guide/agent-workflow.md) explica el ciclo paso a paso. Las reglas completas para agentes están en [docs/sync.md](docs/sync.md), y la API HTTP, en [docs/contract.md](docs/contract.md).
+Cada corrección se guarda como una nueva ronda o versión, nunca encima del archivo anterior. [Trabajar desde la terminal de un agente](docs/guide/agent-workflow.md) explica el ciclo paso a paso.
 
 ## Incorpora tu propio juego
 
-Guarda los assets en `asset-studio/` dentro del repo del juego y la importación no necesitará configuración:
-
-```
-asset-studio/
-  entities/<id>/entity.json                 {kind, names{en,vi}, group?, level?, fields{}}
-  entities/<id>/concept/r<N>/<KEY>.png      concept round N, options A/B/C  (+ round.json: prompt, model, cost)
-  entities/<id>/anim/<slot>/v<NN>/0001.png  frames, or one .mp4 / .webm / .glb  (+ meta.json: fps, anchor, model, cost)
-  entities/<id>/model/<name>.glb
-  audio/<sound|music|voice>/<id>/v<NN>/<take>.ogg
-  maps/<id>.png
-  ui/<group>/<name>.png  ·  ui/tokens.json  ·  design/design-system.yaml
-```
-
-En el selector de proyectos elige **Import game** (importar juego), selecciona la carpeta y luego pulsa **Check** (comprobar) e **Import** (importar). Para comprobar una carpeta desde una terminal:
-
-```sh
-assetcrew import scan /path/to/my-game
-```
-
-Un juego con otra estructura se añade como borrador, y un agente escribe la correspondencia entre tus carpetas y el estudio. Tus archivos no se mueven. [Incorporar tu propio juego](docs/guide/your-game.md) explica cada paso, y [docs/import.md](docs/import.md), las reglas exactas. [`examples/lanternwood`](examples/lanternwood) es un ejemplo completo de la estructura estándar.
-
-Los juegos grandes se mantienen ordenados por categoría, funcionalidad y etiquetas, con un Inbox (bandeja de entrada) para lo nuevo. Consulta [docs/organize.md](docs/organize.md).
-
-<img src="docs/screenshots/organize.webp" width="720" alt="Elementos de UI del juego agrupados por categoría y funcionalidad, con etiquetas y un Inbox">
-
-## Plugins
-
-Un plugin añade herramientas que se ejecutan sobre un asset, skills de agente o un adaptador para un juego con formatos de archivo propios. Estos vienen con el repo:
-
-| Plugin | Qué añade |
-|---|---|
-| [`concept-art`](plugins/concept-art/) | skill: rondas de conceptos, refinamientos, hojas de vistas (turnaround), mapas y elementos de UI con el estilo del juego |
-| [`game-audio`](plugins/game-audio/) | skill: tomas de efectos de sonido, bucles de música y líneas de voz |
-| [`sprite-animation`](plugins/sprite-animation/) | skill: de una imagen de un personaje, o de tu propio clip, a frames transparentes, con comprobaciones del deslizamiento de los pies, la unión del bucle y el halo del croma |
-| [`concept-match`](plugins/concept-match/) | skill: compara una animación con su concepto; las diferencias aparecen junto a Approve |
-| [`spritesheet`](plugins/spritesheet/) | herramienta y skill: de frames a un atlas con datos para Phaser 3, PixiJS, Godot 4, Unity o una cuadrícula simple |
-| [`image-tools`](plugins/image-tools/) | herramientas: WebP, compresión PNG, cambio de tamaño y recorte de bordes |
-
-`concept-art`, `game-audio` y `sprite-animation` pueden llamar a API de pago con tu clave. Sus README indican los precios, y `--dry-run` muestra la solicitud y una estimación sin enviarla.
-
-Ejecuta una herramienta desde la página **Tools** (herramientas), o desde una terminal mientras el estudio está en marcha:
-
-```sh
-assetcrew tool ls
-assetcrew tool run spritesheet/export-sprite-sheet --project lanternwood --entity bramble --slot attack
-```
-
-Exporta todas las animaciones aprobadas de una vez, desde la carpeta de AssetCrew:
-
-```sh
-node plugins/spritesheet/scripts/export-approved.mjs --project lanternwood --engine phaser --out /path/to/my-game/anim
-```
-
-Añade los tuyos con **Settings → Plugins → Add folder** (añadir carpeta). Los plugins se ejecutan con los permisos de tu usuario, así que lee el código de cada uno antes de añadirlo. [docs/plugins.md](docs/plugins.md) muestra cómo escribir uno a partir de tres archivos pequeños.
-
-## Requisitos
-
-El estudio en sí necesita las dos primeras filas.
-
-| | Necesario para | Notas |
-|---|---|---|
-| Node.js 22+ | todo | el script de exportación de `spritesheet` necesita 22.18+ |
-| pnpm 8+ | todo | un pnpm más reciente cambia a la versión fijada en `package.json` |
-| Python 3.9+ | `concept-art`, `concept-match`, `game-audio`, `sprite-animation` | `concept-art` y `game-audio` usan solo la biblioteca estándar |
-| `numpy`, `pillow` | `sprite-animation`, `concept-match` | `python3 -m pip install numpy pillow`; `scipy` es opcional |
-| ffmpeg | `game-audio`, `sprite-animation` | `brew install ffmpeg` o `apt install ffmpeg` |
-| pngquant | la herramienta de compresión PNG | opcional |
-| `RUNWARE_API_KEY` | generar imágenes, video y audio | las claves de OpenAI y Gemini también sirven para `concept-art`, pero esas dos no se han probado con llamadas reales |
-| una CLI de agente, o [Paseo](https://paseo.sh) | el panel de chat | opcional |
-
-Pon las claves en variables de entorno, o guárdalas en **Settings → Plugins**.
-
-## Configuración
-
-Todas las variables son opcionales. Estas son las más comunes; [Configuración y ayuda](docs/guide/settings-and-help.md) las enumera todas.
-
-| Variable | Valor predeterminado | Para qué sirve |
-|---|---|---|
-| `PORT` | `8790` | puerto del estudio; la CLI también lo lee |
-| `ASSETCREW_DATA` | `.data` | estado de revisión, sandboxes, cachés |
-| `ASSETCREW_PLUGIN_DIRS` | | carpetas de plugins adicionales, separadas como en `PATH` |
-| `ASSETCREW_WEEK_BUDGET` | sin límite | importe semanal en USD con el que se compara el gasto mostrado; no detiene a ningún generador |
-
-El gasto es la suma de los archivos `costs*.jsonl` del repo del juego. Los escriben los plugins generadores incluidos.
-
-## Seguridad
-
-El servidor escucha en `127.0.0.1`. Considera local una solicitud cuando la conexión viene de este equipo, el `Host` es localhost y no hay ninguna cabecera de proxy. Otros sitios web no pueden hacerle solicitudes.
-
-Para revisar desde otro dispositivo, pon una clave en `~/.config/assetcrew/key`, ejecuta delante un proxy HTTP como `tailscale serve` o un túnel de Cloudflare, y abre `/?key=<key>` una vez. Nunca uses un reenvío TCP directo como `ssh -R`: hace que una solicitud remota parezca local.
-
-[SECURITY.md](SECURITY.md) trata los archivos del juego, los plugins, los agentes y cómo informar de una vulnerabilidad.
+En el selector de proyectos elige **Import game** (importar juego) y selecciona la carpeta. Un juego que guarda sus assets en `asset-studio/` no necesita configuración. Para cualquier otra estructura, un agente escribe la correspondencia entre tus carpetas y el estudio, y tus archivos no se mueven. [Incorporar tu propio juego](docs/guide/your-game.md) explica cada paso y la estructura estándar; [`examples/lanternwood`](examples/lanternwood) es un ejemplo completo.
 
 ## Cómo funciona
 
@@ -318,14 +230,17 @@ Para revisar desde otro dispositivo, pon una clave en `~/.config/assetcrew/key`,
                                   assetcrew approved ──────────────▶ your game's import script
 ```
 
-- `apps/server` es la API en Node y Hono: el adaptador `native`, el estado de revisión, el servicio de archivos, el puente del chat y el cargador de plugins.
-- `apps/web` es la UI en React, en inglés y vietnamita. También funciona en un teléfono.
-- `packages/` contiene la CLI, los tipos compartidos y el SDK de plugins.
-- `skills/assetcrew` es la skill que instalan los agentes.
+El estudio se ejecuta en tu equipo, responde solo en `127.0.0.1` y guarda el estado de revisión en su propia carpeta. Los archivos nuevos de tu juego los crea tu agente, no el estudio. No se sube nada, salvo que uses el chat o un generador que llame a una API en línea.
 
-Los tipos de entidad, los slots de animación y las etapas son datos en `project.yaml`, así que el mismo estudio sirve para distintos tipos de juegos.
+Referencia: [configuración, claves y variables de entorno](docs/guide/settings-and-help.md) · [qué necesitan las skills](docs/guide/generating.md#before-you-start) · [escribir un plugin](docs/plugins.md) · [reglas para agentes](docs/sync.md) · [API HTTP](docs/contract.md) · [seguridad](SECURITY.md)
 
-Borra `.data/lanternwood` y reinicia para devolver la demo a su estado inicial.
+## Limitaciones conocidas
+
+- **Agentes en el chat.** Probados con un chat real: Claude Code, Codex, Antigravity, Grok y OpenCode. En la lista, aún sin probar: Gemini, Cursor, Copilot, Qwen, Kimi, Goose, Kiro, Factory Droid, Auggie, Cline, Mistral Vibe y Amp.
+- **Generadores.** Solo se ha probado Runware con llamadas reales. `concept-art` admite claves de OpenAI y Gemini, pero no se han probado con llamadas reales.
+- **Windows.** Las pruebas automáticas pasan, pero nadie lo ha usado a diario todavía. WSL es la opción segura.
+- **Los mapas** tienen un solo archivo actual, sin versiones que comparar. **Los modelos 3D** todavía no se pueden aprobar.
+- **Las comprobaciones miden, no juzgan.** Mira tú las caras, las manos y el movimiento.
 
 ## Contribuir
 

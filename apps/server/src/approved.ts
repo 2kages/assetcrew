@@ -8,13 +8,13 @@ import { audioTake, type Studio } from "./studio.ts";
 
 /** One approved pick, with absolute file paths a game can copy from. */
 export interface ApprovedItem {
-  type: "concept" | "anim" | "audio" | "ui";
-  /** entity id, audio id or ui component id */
+  type: "concept" | "anim" | "audio" | "ui" | "map";
+  /** entity id, audio id, ui component id or map id */
   id: string;
   kind: string;
   names?: { en: string; vi?: string };
   /** anim: slot id */ slot?: string;
-  /** concept: "<roundId>/<key>" · anim: version id · audio: "<version>:<take>" · ui: "all variants", or the picked candidate id when the item has candidates */
+  /** concept: "<roundId>/<key>" · anim: version id · audio: "<version>:<take>" · ui: "all variants", or the picked candidate id when the item has candidates · map: "current" */
   pick: string;
   /** anim: frames | image | video | glb */ media?: string;
   fps?: number; anchor?: [number, number]; clip?: string;
@@ -110,6 +110,16 @@ export function approvedManifest(s: Studio): ApprovedManifest {
     note("ui", u, u.id, u.pick);
     if ((u.state !== "approved" && !u.stillApproved) || !ship) { skip("ui"); continue; }
     add({ type: "ui", id: u.id, kind: "ui", names: u.names, pick: u.pick ?? "all variants", ...rev(decided.ui?.[u.id]), ...remark(u) }, ship.map((x) => x.path));
+  }
+  for (const m of s.maps()) {
+    note("map", m, m.id, undefined);
+    const o = decided.maps?.[m.id]; const files = m.files!;
+    if (m.state !== "approved") { if (files.length) skip("map"); continue; }
+    if (!files.length && o?.state !== "approved") continue; // the game's own state, and it names no file there is
+    const lost = Object.keys(o?.ok?.files ?? {}); // approved, and no file is left: where they were
+    const it = { type: "map" as const, id: m.id, kind: "map", names: m.names, pick: "current", ...rev(o), ...remark(m) };
+    if (files.length) add(it, files);
+    else { const at = lost.length ? lost : [m.path]; items.push({ ...it, paths: at, files: [], missing: at }); } // a file still there is not the map any more
   }
   return { project: s.cfg.id, adapter: s.cfg.adapter, root: s.cfg.root, at: new Date().toISOString(), items, notApproved, ...(changed.length ? { changed } : {}) };
 }

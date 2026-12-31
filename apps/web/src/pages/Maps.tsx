@@ -1,31 +1,37 @@
 import { useState } from "react";
+import { api } from "../api/client";
 import { useApi } from "../api/hooks";
 import { Async, AtButton, MadeDetails, StateBadge, mention } from "../components/common";
 import { PluginHost } from "../components/PluginHost";
+import { ItemNote, noteIsOld, onScreen, redoBody, RedoLine, ReviewButtons } from "../components/Review";
 import { useT } from "../i18n";
-import { pathFromUrl, pickName, seg, thumbUrl, type MapItem } from "../types";
+import { act } from "../store";
+import { pathFromUrl, pickName, seg, thumbUrl, type MapItem, type ReviewState } from "../types";
 import { useProject } from "../layout/project";
 import { useQueryParam } from "../layout/urlState";
 import { REVIEW_STATES } from "../types";
 
 export function MapsPage() {
-  const { project } = useProject();
+  const { project, reload: reloadProject } = useProject();
   const { t, lang } = useT();
   const maps = useApi<MapItem[]>(`/api/p/${seg(project.id)}/maps`);
+  // reloaded after a refusal too: the files are not the ones on this page any more
+  const setStatus = (m: MapItem, body: MapStatus) => act(t("app.saving"), t("app.saved"), async () => { try { await api.post(`/api/p/${seg(project.id)}/maps/${seg(m.id)}/status`, body); } finally { maps.reload(); } reloadProject(); });
   const [sel, setSel] = useState<string>();
+  const [sent, setSent] = useState<string>(); // sent back on this page: stays in view for its note
   const [stateQ, setStateQ] = useQueryParam("state");
   return (
     <div className="page">
       <h1>{t("maps.title")}</h1>
       <div className="toolbar">
-        <select value={stateQ} onChange={(e) => setStateQ(e.target.value)} aria-label={t("app.all")}>
+        <select value={stateQ} onChange={(e) => { setSent(undefined); setStateQ(e.target.value); }} aria-label={t("app.all")}>
           <option value="">{t("app.all")}</option>{REVIEW_STATES.map((x) => <option key={x} value={x}>{t("state." + x)}</option>)}</select></div>
       <Async state={maps}>{(all) => {
-        const groups = groupMaps(all.filter((m) => !stateQ || m.state === stateQ));
+        const groups = groupMaps(all.filter((m) => inFilter(m, stateQ, sent)));
         const list = groups.flatMap((g) => g.items);
         const cur = list.find((m) => m.id === sel) ?? list[0];
         const item = (m: MapItem) => (
-          <li key={m.id}><button className={m.id === cur.id ? "on" : ""} onClick={() => setSel(m.id)}>
+          <li key={m.id}><button className={m.id === cur.id ? "on" : ""} onClick={() => { if (m.id !== cur.id) setSent(undefined); setSel(m.id); }}>
             <span className="mini stage-checker">{m.thumb && <img src={thumbUrl(m.thumb, 160)} alt="" loading="lazy" />}</span>
             <span><MapName m={m} /><StateBadge state={m.state} /></span></button></li>
         );
@@ -39,13 +45,16 @@ export function MapsPage() {
                 </details>
               ))}</div>
             )}
-            <MapView key={cur.id} m={cur} pid={project.id} />
+            <MapView key={cur.id} m={cur} pid={project.id} onStatus={(b) => { if (b.state === "redo") { setSel(cur.id); setSent(cur.id); } setStatus(cur, b); }} />
           </div>
         );
       }}</Async>
     </div>
   );
 }
+
+/** The state filter. The map that was just sent back stays although its state changed: its note is written next. */
+export const inFilter = (m: MapItem, state: string, sent?: string) => !state || m.state === state || (m.id === sent && m.state === "redo");
 
 /** Groups in first-seen order (sorted by `order` inside); maps without a group go last. One group with no id = no grouping (flat list, as before). */
 export function groupMaps(list: MapItem[]): { id?: string; names?: MapItem["groupNames"]; items: MapItem[] }[] {
@@ -63,7 +72,9 @@ function MapName({ m }: { m: MapItem }) {
   return <b className="block">{pickName(m.names, lang, m.id)}</b>;
 }
 
-function MapView({ m, pid }: { m: MapItem; pid: string }) {
+type MapStatus = { /** left out: only the note changes */ state?: ReviewState; note?: string; files?: string[]; rev?: string };
+
+export function MapView({ m, pid, onStatus }: { m: MapItem; pid: string; onStatus: (b: MapStatus) => void }) {
   const { t, lang } = useT();
   const [nat, setNat] = useState<{ w: number; h: number }>();
   const [on, setOn] = useState<Set<string>>(new Set());
@@ -76,6 +87,9 @@ function MapView({ m, pid }: { m: MapItem; pid: string }) {
       <div className="row gap wrap"><h2>{name}</h2><StateBadge state={m.state} /><span className="grow" />
         <button className="btn" onClick={() => setEditor(true)} disabled={!m.image}>{t("maps.openEditor")}</button>
         <AtButton mention={mention(pid, "map", m.id, name)} /></div>
+      {(!!m.files?.length || m.state === "approved") && <ReviewButtons state={m.state} shown="" isPick onApprove={() => onStatus({ state: "approved", ...onScreen(m) })} onUnapprove={() => onStatus({ state: "pending" })} onRedo={() => onStatus({ ...redoBody(), ...onScreen(m) })} />}
+      <RedoLine x={m} name={() => t("maps.replaced")} />
+      {(m.state === "redo" || m.note) && <ItemNote state={m.state} value={m.note ?? ""} answered={noteIsOld(m)} onSave={(note) => onStatus({ note })} />}
       {!!m.usedBy?.length && <div className="row gap wrap small"><span className="muted">{t("maps.usedBy")}:</span>{m.usedBy.map((u) => <span key={u} className="chip">{u}</span>)}</div>}
       {!m.image && m.tiles?.length && m.size ? (
         <div className="mapstage stage-dark">

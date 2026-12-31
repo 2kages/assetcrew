@@ -133,7 +133,7 @@ Game UI → UI components, entity lists and Audio share one mechanism:
 ## Checks
 
 - **Auto-classifier** (`GET /org/suggest`): suggests, never applies. It reads group, name and folder words (English defaults plus the project's `words`), design-system component specs (a spec id means `component`; spec `states` confirm state merges), the folder (`research`, `concepts`, `drafts`… → `source:exploration`; `assets`, `public`, `res`… → `source:shipped`), and look-alikes: names equal once a model token (`gpt`, `nb3`, `mj`, `flux`…), a try token (`v2`, `r3`, `alt`) or a trailing state word (`pressed`, `disabled`, only next to an existing base item) is removed. Dismissed suggestions do not come back.
-- **`assetcrew lint`** (`GET /org/lint`): per domain, counts per category and feature, unclassified ids, look-alike duplicates (model / try / state, and the same name twice in one category and feature), bad ids, sounds with a take and no `description`, suggestions waiting. Exit 3 when anything is reported. Run it after a generation batch.
+- **`assetcrew lint`** (`GET /org/lint`): per domain, counts per category and feature, unclassified ids, look-alike duplicates (model / try / state, and the same name twice in one category and feature), bad ids, sounds with a take and no `description`, suggestions waiting. Exit 3 when anything is reported. For `native` projects it also warns about metadata that cannot be meant (docs/sync.md, "Rules"); warnings do not change the exit code. Run it after a generation batch.
 
 ## Checklist for an agent that generates assets
 

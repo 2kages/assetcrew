@@ -216,8 +216,14 @@ export interface Provenance {
   time?: string;
 }
 
-export interface MapItem {
+export interface MapItem extends RedoInfo {
   id: string; names: Names; state: ReviewState; thumb?: string; image?: string;
+  /** the person's review note */
+  note?: string;
+  /** what an approval covers: studio paths of the image (or the tiles) and the layers. Set by the server; empty = no file to approve */
+  files?: string[];
+  /** changes when one of `files` is overwritten; approving sends both back */
+  rev?: string;
   /** how the image was made (native: optional sidecar `maps/<id>.meta.json` {model, cost, prompt, note, time}) */
   made?: Provenance;
   /** Maps that belong together (a chapter / region / world with several maps). The Maps page groups by it when present; items without it stay ungrouped. */
@@ -337,7 +343,10 @@ export interface OrgLintDomain {
   merged: number;
   suggestions: number;
 }
-export interface OrgLint { project: string; ok: boolean; domains: Partial<Record<OrgDomain, OrgLintDomain>> }
+/** A value in a metadata file (`meta.json`, `round.json`, a sidecar) that cannot be meant, e.g. an anchor in pixels. `field` is "" when the whole file is unreadable; `domain` is absent for maps. */
+export interface MetaWarning { path: string; domain?: OrgDomain; field: string; problem: string }
+/** `metadata`: warnings only (native projects), they do not change `ok` */
+export interface OrgLint { project: string; ok: boolean; domains: Partial<Record<OrgDomain, OrgLintDomain>>; metadata?: MetaWarning[] }
 export interface UiKit { tokens: UiToken[]; components: UiComponent[]; design: DesignSystem }
 
 // ---- design system ---------------------------------------------------------

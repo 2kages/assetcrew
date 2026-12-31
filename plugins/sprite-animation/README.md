@@ -12,7 +12,7 @@
 
 Turn one character or prop image into a transparent, game-ready frame animation:
 
-1. **Clip**: an image-to-video model animates the image on a flat magenta (or green) background, camera locked, ending on the start pose (`scripts/animate.mjs`, Runware). Or bring an mp4 from any video tool.
+1. **Clip**: an image-to-video model animates the image on a flat magenta, green or blue background, camera locked, ending on the start pose (`scripts/animate.mjs`, Runware). Or bring an mp4 from any video tool.
 2. **Frames**: chroma key, edge unmixing and spill removal, loose speck removal, one shared crop box, ≤384 px, webp (`scripts/video2frames.py cut`).
 3. **Slots**: one clip can give several slots (idle loop + an action). Loops are cut at the best-matching first/last frame pair.
 4. **Gates**: feet drift, loop seam, key halo / specks, scale against the entity's other slots, printed. What is worth a look, with the frames (also which frame edge something touches), goes into `meta.json` `checks`, and the studio shows it beside Approve. `check <version> --write` does that for an existing version.
@@ -39,7 +39,10 @@ python3 scripts/video2frames.py scan work/fox/clip.mp4
 python3 scripts/video2frames.py cut work/fox/clip.mp4 --slot idle=0-3.1:loop --slot attack=3.1-8 \
   --entity-dir my-game/asset-studio/entities/fennick --meta work/fox/clip.json
 
-# bring your own clip (flat magenta or green background), then re-check any version
+# the connection dropped or the download failed: get the clip that is already paid (never sends the job again)
+node scripts/animate.mjs --resume work/fox
+
+# bring your own clip (flat magenta, green or blue background), then re-check any version
 python3 scripts/video2frames.py cut mine.mp4 --slot walk:loop --fps 12 --model "my video tool" --cost 0 --entity-dir …/entities/thornhound
 python3 scripts/video2frames.py check …/entities/thornhound/anim/walk/v03 --loop
 ```
@@ -59,10 +62,14 @@ Background cut-out (`--remove-bg`): $0.0006 per image. Prices change: `--dry-run
 
 Cost log: one line `{at, model, cost, out}` per paid call in `<game>/asset-studio/costs.jsonl` (the game is found from `--entity-dir`, the work folder or the current folder; else `<out>/costs.jsonl`). The studio sums every `costs*.jsonl` under the game folder for its weekly spend. `--costs file.jsonl` or `ASSETCREW_COST_LOG` picks another file; outside the game folder the studio does not count it.
 
+`animate.mjs` writes `<out>/job.json` (task id, model, prompt, cost log; no key) before it sends the job. Network errors while it waits are retried, and the cost is logged before the download. `--resume <out>` polls and downloads that job and logs its cost only if the line is not there yet.
+
 Any other Runware video model: `--model <air> --size WxH`.
 
 ## How the key works
-- Key colour from the clip border (`--key auto`): magenta → alpha from `min(r,b) − g`, green → `g − max(r,b)`, ramp 40→110 (`--ramp`). `#rrggbb` keys by colour distance.
-- Semi-transparent edge pixels are unmixed from the key colour, then spill is removed in a 2 px band along the edge only, so purple or green paint inside the character is kept.
+- First frame (`prep`, `animate.mjs`), `--key auto`: the first of magenta, green, blue that at most 0.5% of the character's pixels come close to (value below ≥ 40), else the one it has least of. The choice and the share per key are printed.
+- Clip (`cut`, `scan`), `--key auto`: read from the clip border. Alpha comes from `min(r,b) − g` for magenta, `g − max(r,b)` for green, `b − max(r,g)` for blue, ramp 40→110 (`--ramp`). `#0000ff` is the same as `blue`.
+- Any other `#rrggbb` keys by colour distance, with no spill removal and no halo check. Pass it to `cut` too.
+- Semi-transparent edge pixels are unmixed from the key colour, then spill is removed in a 2 px band along the edge only, so purple, green or blue paint inside the character is kept.
 - Blobs smaller than `--speck` px per megapixel are dropped (0 keeps them, e.g. fireflies).
 - Anchor = median foot point (lowest opaque row, centre of the bottom band) as a fraction of the frame, the same `[x, y]` the studio and the sprite-sheet exporter use.

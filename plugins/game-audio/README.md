@@ -73,7 +73,7 @@ API's error names the unsupported field.
 
 ## Cost log
 
-Every paid call appends `{at, model, cost, out}` to `<game>/asset-studio/costs.jsonl`. The studio sums every `costs*.jsonl` under
+Every paid take appends `{at, model, cost, out}` (`cost` is `null` when the provider gave no price), before its download, to `<game>/asset-studio/costs.jsonl`. The studio sums every `costs*.jsonl` under
 the game folder for the weekly spend on its overview. `--cost-log` or `ASSETCREW_COST_LOG` picks another file; outside the game
 folder the studio does not count it. Commit the log or add it to the game's `.gitignore`, as you prefer.
 

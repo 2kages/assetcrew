@@ -2,6 +2,7 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { fileURLToPath } from "node:url";
+import { thirdPartyLicenses } from "./licenses.ts";
 
 /** Repo root: bundled plugins (`plugins/<id>/index.web.tsx`) live outside this app and are compiled into it. */
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
@@ -36,7 +37,7 @@ const api = {
   }),
 };
 export default defineConfig({
-  plugins: [react(), keyLink],
+  plugins: [react(), keyLink, thirdPartyLicenses()],
   // Files under plugins/ import react, the router, zustand and the SDK types by bare name: resolve them from this app
   // (one React instance); the dev server may read plugins/ and packages/ (see server.fs).
   resolve: {
